@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import concurrent.futures
 import html
 import json
 import mimetypes
@@ -13,6 +14,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -589,6 +591,255 @@ def build_contact_sheet(entries: list[tuple[str, Path]], out_path: Path, bg_hex:
     sheet.save(out_path, optimize=True)
 
 
+def scrub_svg_animation(svg_text: str, time_s: float) -> str:
+    """Pause SVG CSS animations and shift animation-delay deterministically to time_s seconds."""
+    time_re = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))(ms|s)\b")
+
+    def shift_delay_in_rule(block: str) -> str:
+        # Handle explicit animation-delay declarations inside the rule
+        def repl_delay(m: re.Match[str]) -> str:
+            val_str = m.group(1)
+            tm = time_re.search(val_str)
+            if tm:
+                num = float(tm.group(1))
+                base = num / 1000.0 if tm.group(2) == "ms" else num
+            else:
+                base = 0.0
+            return f"animation-delay: {base - time_s:.4f}s !important;"
+
+        if re.search(r"\banimation-delay\s*:", block):
+            return re.sub(r"\banimation-delay\s*:\s*([^;!}]+)(?:!important)?\s*;", repl_delay, block)
+
+        # Handle shorthand animation: <name> <duration> [timing] [delay] ...
+        def repl_anim(m: re.Match[str]) -> str:
+            prefix = m.group(1)
+            raw_val = m.group(2).strip()
+            if raw_val.startswith("none"):
+                return m.group(0)
+            parts = raw_val.split(",")
+            new_delays: list[str] = []
+            for part in parts:
+                times = list(time_re.finditer(part))
+                # First time token is duration, second time token (if present) is delay
+                if len(times) >= 2:
+                    num = float(times[1].group(1))
+                    base = num / 1000.0 if times[1].group(2) == "ms" else num
+                else:
+                    base = 0.0
+                new_delays.append(f"{base - time_s:.4f}s")
+            delay_decl = ", ".join(new_delays)
+            return f"{prefix}{raw_val}; animation-delay: {delay_decl} !important;"
+
+        return re.sub(r"(\banimation\s*:\s*)([^;!}]+)(?:!important)?\s*;", repl_anim, block)
+
+    def transform_style(match: re.Match[str]) -> str:
+        css = match.group(1)
+        # Skip modifying rules inside @keyframes or @media (prefers-reduced-motion: reduce)
+        out: list[str] = []
+        i = 0
+        n = len(css)
+        while i < n:
+            brace = css.find("{", i)
+            if brace == -1:
+                out.append(css[i:])
+                break
+            header = css[i:brace]
+            # Find matching closing brace
+            depth = 1
+            j = brace + 1
+            while j < n and depth > 0:
+                if css[j] == "{":
+                    depth += 1
+                elif css[j] == "}":
+                    depth -= 1
+                j += 1
+            body = css[brace + 1 : j - 1]
+            hdr_lower = header.lower()
+            if "@keyframes" in hdr_lower or "prefers-reduced-motion" in hdr_lower:
+                out.append(css[i:j])
+            elif "@media" in hdr_lower:
+                # Recurse lightly into regular @media blocks
+                inner_out: list[str] = []
+                k = 0
+                m_len = len(body)
+                while k < m_len:
+                    ib = body.find("{", k)
+                    if ib == -1:
+                        inner_out.append(body[k:])
+                        break
+                    id_depth = 1
+                    p = ib + 1
+                    while p < m_len and id_depth > 0:
+                        if body[p] == "{":
+                            id_depth += 1
+                        elif body[p] == "}":
+                            id_depth -= 1
+                        p += 1
+                    ibody = body[ib + 1 : p - 1]
+                    inner_out.append(body[k : ib + 1] + shift_delay_in_rule(ibody) + "}")
+                    k = p
+                out.append(header + "{" + "".join(inner_out) + "}")
+            else:
+                out.append(header + "{" + shift_delay_in_rule(body) + "}")
+            i = j
+
+        pause_rule = "\n    * { animation-play-state: paused !important; }\n  "
+        return f"<style>{''.join(out)}{pause_rule}</style>"
+
+    return re.sub(r"<style>(.*?)</style>", transform_style, svg_text, count=1, flags=re.DOTALL)
+
+
+def build_filmstrip(entries: list[tuple[str, Path]], out_path: Path, bg_hex: str) -> None:
+    """Build a 4x2 timestamped filmstrip PNG from up to 8 animation frames."""
+    cols, rows = 4, 2
+    cell_w, cell_h = 440, 248
+    pad = 16
+    header_h = 28
+    canvas_w = pad + cols * (cell_w + pad)
+    canvas_h = pad + rows * (cell_h + header_h + pad)
+    base_rgb = parse_hex_rgb(bg_hex)
+    sheet_bg = (max(8, base_rgb[0] // 2 + 6), max(10, base_rgb[1] // 2 + 8), max(14, base_rgb[2] // 2 + 12))
+    sheet = Image.new("RGB", (canvas_w, canvas_h), sheet_bg)
+    draw = ImageDraw.Draw(sheet)
+    font = load_font(14)
+
+    for idx, (title, img_path) in enumerate(entries[: cols * rows]):
+        r, c = divmod(idx, cols)
+        x = pad + c * (cell_w + pad)
+        y = pad + r * (cell_h + header_h + pad)
+        draw.text((x + 4, y + 5), title, fill=(226, 232, 240), font=font)
+        frame_y = y + header_h
+        draw.rectangle([x, frame_y, x + cell_w, frame_y + cell_h], fill=(10, 14, 20), outline=(64, 78, 96), width=1)
+        im = Image.open(img_path).convert("RGB")
+        im.thumbnail((cell_w - 4, cell_h - 4), Image.Resampling.LANCZOS)
+        ox = x + (cell_w - im.width) // 2
+        oy = frame_y + (cell_h - im.height) // 2
+        sheet.paste(im, (ox, oy))
+
+    sheet.save(out_path, optimize=True)
+
+
+def render_animation_audit(
+    *,
+    browser: str,
+    slug: str,
+    theme_id: str,
+    label: str,
+    mode: str,
+    tokens: dict[str, str],
+    home_svg_path: Path,
+    opacity: float,
+    rendering: str,
+    out_dir: Path,
+    prefix: str,
+    duration_s: float,
+    num_frames: int,
+    keep_html: bool,
+) -> list[str]:
+    """Deterministically scrub CSS animations, capture frames in parallel, and build MP4 + filmstrip."""
+    warnings: list[str] = []
+    svg_text = home_svg_path.read_text(encoding="utf-8")
+    if "@keyframes" not in svg_text:
+        return warnings
+
+    frames_dir = out_dir / f"{prefix}_anim_frames"
+    if frames_dir.exists():
+        shutil.rmtree(frames_dir)
+    frames_dir.mkdir(parents=True, exist_ok=True)
+
+    num_frames = max(8, num_frames)
+    duration_s = max(1.0, duration_s)
+    fps = max(4, round(num_frames / duration_s))
+    step_s = duration_s / num_frames
+
+    def render_one(idx: int) -> tuple[int, float, Path]:
+        t_s = idx * step_s
+        scrubbed = scrub_svg_animation(svg_text, t_s)
+        b64 = base64.b64encode(scrubbed.encode("utf-8")).decode("ascii")
+        uri = f"data:image/svg+xml;base64,{b64}"
+        doc = make_home_html(
+            label=label,
+            mode=mode,
+            t=tokens,
+            home_asset=(uri, opacity, rendering),
+            mobile=False,
+        )
+        hp = frames_dir / f"frame_{idx:03d}.html"
+        op = frames_dir / f"frame_{idx:03d}.png"
+        hp.write_text(doc, encoding="utf-8")
+        render_html(browser=browser, html_path=hp, out_png=op, width=960, height=540, virtual_time_ms=200)
+        return idx, t_s, op
+
+    print(f"  capturing {num_frames} animation frames over {duration_s:.1f}s ({fps} fps)...")
+    results: list[tuple[int, float, Path]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(render_one, i) for i in range(num_frames)]
+        for fut in concurrent.futures.as_completed(futs):
+            results.append(fut.result())
+    results.sort(key=lambda item: item[0])
+
+    # Compute real frame-to-frame pixel deltas
+    diffs: list[float] = []
+    prev_im = Image.open(results[0][2]).convert("RGB").resize((320, 180), Image.Resampling.BILINEAR)
+    for _, _, fp in results[1:]:
+        cur_im = Image.open(fp).convert("RGB").resize((320, 180), Image.Resampling.BILINEAR)
+        diff = ImageChops.difference(prev_im, cur_im)
+        px = list(diff.get_flattened_data())
+        diffs.append(sum((r + g + b) / 3.0 for r, g, b in px) / len(px))
+        prev_im = cur_im
+
+    mean_diff = statistics.fmean(diffs) if diffs else 0.0
+    max_diff = max(diffs) if diffs else 0.0
+    print(f"    Animation motion check: meanFrameDiff={mean_diff:.3f}, maxFrameDiff={max_diff:.3f}")
+    if max_diff < 0.05:
+        warnings.append(
+            f"[{slug}/{theme_id}] Animation appears nearly frozen (maxFrameDiff={max_diff:.3f} < 0.05)"
+        )
+
+    # Assemble 4x2 filmstrip PNG using 8 evenly spaced frames
+    strip_indices = [round(i * (num_frames - 1) / 7) for i in range(8)]
+    strip_entries = [(f"t={results[idx][1]:.2f}s", results[idx][2]) for idx in strip_indices]
+    filmstrip_path = out_dir / f"{prefix}animation-home-filmstrip.png"
+    build_filmstrip(strip_entries, filmstrip_path, tokens["background"])
+    print(f"  saved {filmstrip_path.name}")
+
+    # Encode MP4 via ffmpeg if available
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if ffmpeg_bin:
+        mp4_path = out_dir / f"{prefix}animation-home.mp4"
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-loglevel",
+            "error",
+            "-framerate",
+            str(fps),
+            "-i",
+            str(frames_dir / "frame_%03d.png"),
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-crf",
+            "22",
+            "-movflags",
+            "+faststart",
+            str(mp4_path),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        if res.returncode == 0 and mp4_path.is_file():
+            print(f"  saved {mp4_path.name} ({mp4_path.stat().st_size} B)")
+        else:
+            warnings.append(f"[{slug}/{theme_id}] ffmpeg failed encoding MP4: {res.stderr.strip()}")
+    else:
+        warnings.append(f"[{slug}/{theme_id}] ffmpeg not found; skipped MP4 encoding (filmstrip still generated)")
+
+    if not keep_html:
+        shutil.rmtree(frames_dir, ignore_errors=True)
+
+    return warnings
+
+
 def audit_theme_variant(
     *,
     browser: str,
@@ -598,6 +849,9 @@ def audit_theme_variant(
     out_dir: Path,
     multi_variant: bool,
     frames: bool,
+    animate: bool,
+    anim_duration: float,
+    anim_frames: int,
     keep_html: bool,
 ) -> list[str]:
     theme = load_jsonc(theme_path)
@@ -755,7 +1009,30 @@ def audit_theme_variant(
         mean_diff = sum((r + g + b) / 3.0 for r, g, b in px) / len(px)
         print(f"    SVG animation check (t=0.5s vs t=4.5s): meanPixelDiff={mean_diff:.3f}")
         if mean_diff < 0.02:
-            print("    (note: headless --virtual-time-budget may advance CSS animations inside <img> SVGs minimally; verify motion live)")
+            print("    (note: headless --virtual-time-budget may advance CSS animations inside <img> SVGs minimally; use --animate for deterministic scrubbing)")
+
+    home_cfg = wallpapers.get("home") if isinstance(wallpapers.get("home"), dict) else None
+    if animate and home_asset and home_cfg and str(home_cfg.get("src", "")).lower().endswith(".svg"):
+        home_svg_path = (plugin_dir / home_cfg["src"]).resolve()
+        if home_svg_path.is_file() and home_svg_path.is_relative_to(plugin_dir.resolve()):
+            warnings.extend(
+                render_animation_audit(
+                    browser=browser,
+                    slug=slug,
+                    theme_id=theme_id,
+                    label=label,
+                    mode=mode,
+                    tokens=tokens,
+                    home_svg_path=home_svg_path,
+                    opacity=home_asset[1],
+                    rendering=home_asset[2],
+                    out_dir=out_dir,
+                    prefix=prefix,
+                    duration_s=anim_duration,
+                    num_frames=anim_frames,
+                    keep_html=keep_html,
+                )
+            )
 
     if not keep_html:
         shutil.rmtree(html_dir, ignore_errors=True)
@@ -772,6 +1049,9 @@ def main() -> int:
     parser.add_argument("slug", nargs="?", help="Theme slug under themes/<slug>/")
     parser.add_argument("--all", action="store_true", help="Render all themes in themes/")
     parser.add_argument("--frames", action="store_true", help="Capture t=0.5s and t=4.5s SVG animation frames")
+    parser.add_argument("--animate", action="store_true", help="Deterministically scrub animated SVG Home wallpaper into MP4 + 4x2 filmstrip PNG")
+    parser.add_argument("--anim-duration", type=float, default=6.0, help="Seconds of animation to sample with --animate (default: 6.0)")
+    parser.add_argument("--anim-frames", type=int, default=24, help="Number of frames to capture with --animate (default: 24)")
     parser.add_argument("--keep-html", action="store_true", help="Keep intermediate HTML files and probe PNGs")
     parser.add_argument("--output-dir", type=Path, help="Custom output directory (defaults to .tmp/visual-audit/<slug>)")
     args = parser.parse_args()
@@ -809,6 +1089,9 @@ def main() -> int:
                     out_dir=out_dir,
                     multi_variant=multi,
                     frames=args.frames,
+                    animate=args.animate,
+                    anim_duration=args.anim_duration,
+                    anim_frames=args.anim_frames,
                     keep_html=args.keep_html,
                 )
             )

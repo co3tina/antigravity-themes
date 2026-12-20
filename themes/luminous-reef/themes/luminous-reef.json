@@ -17,7 +17,7 @@
     "borderStrong": "#72ddf748",
     "cardBorder": "#48bfe332",
     "cardBorderStrong": "#72ddf756",
-    "link": "#5ed8f5",
+    "link": "#6be2ff",
     "success": "#5ce0a8",
     "warning": "#f6bf64",
     "error": "#f5766e"
@@ -51,12 +51,12 @@
     "chat": {
       "src": "assets/chat.svg",
       "rendering": "auto",
-      "opacity": 0.80
+      "opacity": 0.58
     },
     "chatColumn": {
       "src": "assets/chat-column.svg",
       "rendering": "auto",
-      "opacity": 0.72
+      "opacity": 0.88
     }
   }
 }

@@ -206,7 +206,12 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
      6. Ambient bokeh & rising micro-bubbles.
    - **Never** combine an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` — always nest a static `<g transform="...">` wrapper (e.g., for position or `scale(-1, 1)` mirroring) inside/around the animated `<g class="...">`.
 
-5. **Mandatory `chatColumn` horizontal edge-fade `<mask>` (zero side-panel clipping):**
+5. **Articulated Hybrid Sprites (natural jellyfish & fish motion):**
+   - **Never scale a whole jellyfish sprite uniformly** or glide a rigid fish cutout along a straight `linear` track — both read immediately as robotic paper cutouts.
+   - **Jellyfish:** Split the upper scalloped bell dome from its ruffled central oral arms using smooth arched alpha feathering in Pillow. Place independent, translucent curved SVG outer tentacles slightly tucked *under* the scalloped bell rim (so they never detach at peak contraction) in staggered phase-lagged `<g>` groups (`+0.3–1.1 s` behind the bell). Drive the bell with an asymmetric **4.2–5.4 s** jet-propulsion cycle (fast contraction `scale(0.87, 1.11)` → upward surge `translateY(-16..-24px)` → slow passive expansion).
+   - **Fish:** Split each profile sprite cleanly at the narrow caudal peduncle with a `10–14 px` feathered overlap so no seam opens while flexing. Animate the caudal tail fin around the exact peduncle joint (`1.2–1.9 s` `scaleX` + subtle `skewY`/`rotate`) paired with an opposite-phase body counter-sway (`rotate(±1.6deg)`). Route fish along multi-keyframe **curved surge-and-glide trajectories** with gentle pitch (`rotate(-3.5deg)` climbing, `rotate(+3deg)` diving), starting and ending behind foreground occluders.
+
+6. **Mandatory `chatColumn` horizontal edge-fade `<mask>` & feathered reading scrim:**
    - Open side panels (Artifacts, Uploaded Files) sit directly flush against `chatColumn`'s outer boundary. Any bokeh orb, glow, or plant touching `x=0` or `x=width` gets sliced cleanly in half.
    - Wrap left and right nested `<svg>` contents in horizontal linear-gradient `<mask>` elements fading smoothly from `0` at the outer edge (`0–2%`) to `1` across the active margin (`6–11%`) and back to `0` before entering the reading prose (`14%+`):
      ```xml
@@ -218,15 +223,19 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
      </linearGradient>
      <mask id="mask-left"><rect width="1400" height="1000" fill="url(#fade-left)"/></mask>
      ```
+   - When an animated `chat` wallpaper sits behind unbubbled assistant prose, add a **borderless feathered dark/light reading-column scrim** (`0% → 0.72 → 0%` horizontal gradient anchored inside `chatColumn`) and soften it on portrait mobile (`@media (max-width: 760px), (orientation: portrait)`) so desktop prose stays razor-sharp while phone screens keep their atmospheric glow. Anchor any corner seafloor rocks cleanly to the bottom edge (`y + height >= 900`) so they never appear to float mid-screen.
 
-### AI Visual Testing Workflow (`scripts/visual-test.py`)
+### AI Visual & Animation Testing Workflow (`scripts/visual-test.py`)
 
-Never ship wallpaper changes blind. Run the local Chromium visual harness (zero extra npm/Playwright installs — uses system Chromium + Pillow):
+Never ship wallpaper changes blind. Run the local Chromium visual harness (uses system Chromium + Pillow + `ffmpeg` — zero extra npm/Playwright installs):
 
 ```bash
 python3 scripts/visual-test.py <slug>
-python3 scripts/visual-test.py <slug> --frames   # also checks SVG motion delta (t=0.5s vs 4.5s)
+python3 scripts/visual-test.py <slug> --animate   # deterministic CSS scrubbing -> MP4 + 4x2 filmstrip PNG
+python3 scripts/visual-test.py <slug> --animate --anim-duration 6.0 --anim-frames 24
 ```
+
+`--animate` deterministically pauses and shifts CSS `animation-delay` inside the SVG `<style>` block (working around headless Chromium's `--virtual-time-budget` not reliably advancing animations inside `<img src="data:image/svg+xml,...">`), captures frames in parallel, encodes `animation-home.mp4` via `ffmpeg`, builds `animation-home-filmstrip.png` (`4×2` timestamped grid), and logs `meanFrameDiff` / `maxFrameDiff` motion metrics (warning if `maxFrameDiff < 0.05`).
 
 Outputs are saved strictly to gitignored `.tmp/visual-audit/<slug>/`:
 
@@ -239,6 +248,8 @@ Outputs are saved strictly to gitignored `.tmp/visual-audit/<slug>/`:
 | `05-mobile-home.png` | `390×844` | **Antigravity Remote** portrait Home crop & thumb-zone composer |
 | `06-mobile-chat.png` | `390×844` | **Antigravity Remote** portrait Chat stream + Approval card |
 | `contact-sheet.png` | 2×3 grid | Single overview image for fast AI visual inspection via `read_file` |
+| `animation-home.mp4` | `960×540` | Real-time encoded MP4 of animated SVG Home wallpaper (with `--animate`) |
+| `animation-home-filmstrip.png` | 4×2 grid | Timestamped 8-frame strip for quick motion review via `read_file` (with `--animate`) |
 
 The script also probes UI-free chat backdrops to measure **worst-case reading-zone contrast** (`p95` luminance in dark mode / `p05` in light mode) and **visual noise (`std_lum`)**, warning if prose legibility drops below `4.5:1` or the center is too busy.
 
@@ -246,16 +257,18 @@ The script also probes UI-free chat backdrops to measure **worst-case reading-zo
 - [ ] No harsh polygon edges, awkward shapes, or mismatched art styles on `01-desktop-home.png`.
 - [ ] Hero subject sits cleanly above the greeting pill with zero awkward overlap.
 - [ ] `05-mobile-home.png` frames a complete, unclipped centerpiece (no half-cut animals/objects on edges).
-- [ ] `02-desktop-chat.png` and `06-mobile-chat.png` keep unbubbled prose calm and effortless to read (`worstContrast >= 4.5:1`, low `noiseStd`).
+- [ ] `02-desktop-chat.png` and `06-mobile-chat.png` keep unbubbled prose calm and effortless to read (`worstContrast >= 4.5:1`, low `noiseStd`), and any corner rocks/scenery sit anchored to the bottom edge.
 - [ ] `03-desktop-chat-split.png` shows zero horizontal stretching of `chatColumn` and clean `@media` behavior.
+- [ ] For animated SVGs: `animation-home.mp4` and `animation-home-filmstrip.png` confirm organic motion (no rigid whole-sprite scaling, no straight-line linear gliding, no detached tentacles or fish tail seams).
 
 ---
 
 ## 4. Recipes for Improving Existing Themes
 
-1. **Contrast & Eye-Strain Tuning:**
+1. **Contrast, Eye-Strain & Link Hover Tuning:**
    - Run `python3 scripts/validate.py` first to measure exact ratios.
    - Aim for `>= 10:1` on primary body copy when possible (never below `4.5:1`), `>= 4.5:1` for `syntax.comment` on `card` even though AA accent minimum is `3.0:1`, and soften saturated neons slightly so long sessions remain comfortable.
+   - Because Antigravity theme plugins cannot inject custom `:hover` CSS for text or `https://` links, keep `seeds.link` crisp and distinctly separated in hue/luminance from both `foreground` and `codeForeground` (`>= 10:1` on `background` and `card` for dark themes) so Antigravity's built-in underline and hover state feel intentional and legible.
 2. **Syntax Hierarchy Polish:**
    - Give distinct visual roles to `keyword`, `function`, `string`, `number`, `comment`, and `error`/`deleted`.
    - Avoid using the exact same hue for `comment`, `punctuation`, and `variable`.

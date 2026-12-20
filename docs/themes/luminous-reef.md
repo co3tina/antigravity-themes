@@ -5,7 +5,7 @@ A living, photorealistic bioluminescent coral reef dark theme built on deep velv
 - **Plugin directory:** [`themes/luminous-reef/`](../../themes/luminous-reef/)
 - **Preset label:** `Luminous Reef`
 - **Mode:** `dark`
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **Wallpaper surfaces:** `home`, `chat`, `chatColumn` (hybrid animated SVG with embedded Nano Banana `.webp` sprites + `prefers-reduced-motion` + `@media` portrait adaptation)
 
 ---
@@ -74,7 +74,7 @@ Sampled directly from the bioluminescent reef palette — electric sapphire-cyan
 | `homeGlow` | `#38c8e824` | Subtle ambient Home glow | — |
 | `border` / `borderStrong` | `#48bfe326` / `#72ddf748` | Hairline sapphire borders | — |
 | `cardBorder` / `cardBorderStrong` | `#48bfe332` / `#72ddf756` | Card border highlights | — |
-| `link` | `#5ed8f5` | Links (glowing lagoon cyan) | **11.42:1** (on `background`), **10.35:1** (on `card`) |
+| `link` | `#6be2ff` | Links (electric sky-cyan for crisp built-in hover pop) | **12.63:1** (on `background`), **11.45:1** (on `card`) |
 | `success` | `#5ce0a8` | Success status (sea mint) | **11.48:1** (on `background`), **10.41:1** (on `card`) |
 | `warning` | `#f6bf64` | Warning status (warm jellyfish amber) | **11.37:1** (on `background`), **10.30:1** (on `card`) |
 | `error` | `#f5766e` | Error status (reef coral) | **6.97:1** (on `background`), **6.32:1** (on `card`) |
@@ -97,33 +97,34 @@ Sampled directly from the bioluminescent reef palette — electric sapphire-cyan
 
 All three wallpapers are pure UTF-8 XML SVGs compliant with Chromium's **secure image mode** (`<img src="data:image/svg+xml,...">`) — zero scripts, zero external URLs, zero dead `:hover`/click triggers, and mandatory `@media (prefers-reduced-motion: reduce)`.
 
-**7 embedded Nano Banana `.webp` sprites (`~107.6 KiB` raw total, reused via `<defs>` + `<use>`):**
-- `backdrop-ocean` (`1280×720`, `6.6 KiB`) — empty pelagic sunbeam stage fading smoothly into `#05111d`.
-- `jelly-hero` (`270×416`, `29.5 KiB`) — sapphire-cyan & golden-amber glowing jellyfish (luminance-to-alpha extraction).
-- `jelly-violet` (`156×348`, `15.9 KiB`) — translucent amethyst-violet companion jellyfish (luminance-to-alpha extraction).
-- `fish-tangerine` (`199×142`, `8.3 KiB`) — sapphire-and-tangerine angelfish (flood-fill alpha + soft feather).
-- `fish-crimson` (`200×117`, `5.9 KiB`) — ruby-crimson reef soldierfish (flood-fill alpha + soft feather).
-- `kelp-plant` (`198×307`, `16.6 KiB`) — emerald-teal kelp & coral-amber gorgonian cluster (root-anchored sway).
-- `reef-rock` (`518×239`, `20.3 KiB`) — solid dark volcanic reef rock occluder with subtle coral polyps.
+**Articulated Nano Banana `.webp` sprites (`~106.6 KiB` raw total, reused via `<defs>` + `<use>`):**
+- `backdrop-ocean` (`1280×720`, `6.0 KiB`) — empty pelagic sunbeam stage fading smoothly into `#05111d`.
+- `jelly-hero` split into `spr-jh-bell` (`270×186`, `13.3 KiB`) + `spr-jh-core` (`160×282`, `18.1 KiB`) — scalloped sapphire-cyan & golden-amber dome separated from ruffled central oral arms, paired with 5 independent phase-lagged SVG outer tentacle groups tucked beneath the rim.
+- `jelly-violet` split into `spr-jv-bell` (`156×152`, `7.0 KiB`) + `spr-jv-core` (`96×230`, `8.8 KiB`) — translucent amethyst dome + ruffled oral arms + independent SVG tentacles.
+- `fish-tangerine` split into `spr-ft-body` (`199×142`, `8.2 KiB`) + `spr-ft-tail` (`62×76`, `2.2 KiB`) — sapphire-and-tangerine angelfish hinged at the caudal peduncle `(52, 67)` with dorsal/anal streamers intact.
+- `fish-crimson` split into `spr-fc-body` (`154×117`, `5.6 KiB`) + `spr-fc-tail` (`68×74`, `1.6 KiB`) — ruby-crimson soldierfish hinged at the caudal peduncle `(58, 54)`.
+- `kelp-plant` (`198×307`, `16.1 KiB`) — emerald-teal kelp & coral-amber gorgonian cluster (root-anchored sway).
+- `reef-rock` (`518×239`, `19.7 KiB`) — solid dark volcanic reef rock occluder with subtle coral polyps.
 
-### `assets/home.svg` (`wallpapers.home`, `opacity: 0.96`, `~150 KiB`)
-6-layer depth stack ensuring zero popping or harsh edge cuts:
+### `assets/home.svg` (`wallpapers.home`, `opacity: 0.96`, `~169 KiB`)
+6-layer depth stack ensuring zero popping, realistic fluid motion, and crisp framing:
 1. Empty ocean backdrop & breathing radial aura.
-2. Distant violet jellyfish + far schooling crimson fish (`53 s`).
-3. 4 root-anchored swaying kelp/gorgonian clusters flanking the rock bases (`17–23 s`).
-4. **Midground fauna:** hero centerpiece jellyfish (`23 s` jet-propulsion pulse inside the **Antigravity Remote `390×844` safe-zone**), 2 companion side jellyfish (`29 s` / `31 s`), and 6–8 swimming tangerine/crimson reef fish whose trajectories **start and end behind the foreground rocks**.
+2. Distant articulated violet jellyfish (`6.1 s`) + far schooling crimson fish (`41 s`).
+3. 4 root-anchored swaying kelp/gorgonian clusters flanking the rock bases (`11–15 s`).
+4. **Midground articulated fauna:** hero centerpiece jellyfish (`4.6 s` asymmetric jet-propulsion surge + bell contraction + phase-lagged oral arms & 5 independent SVG tentacle layers, strictly inside the **Antigravity Remote `390×844` safe-zone**), 2 companion side jellyfish (`4.2 s` / `5.2 s`), and 6 articulated swimming tangerine/crimson reef fish (peduncle-hinged `1.25–1.85 s` tail wag + body counter-sway along curved multi-keyframe surge-and-glide tracks starting and ending behind the foreground rocks).
 5. **Foreground rock occluders** (left & mirrored right `reef-rock` layered **above** the fish swim tracks) + bottom dark vignette behind the greeting pill and composer.
 6. Rising specular bubbles & soft bokeh sparkles.
 - **Mobile (`@media (max-width: 640px), (orientation: portrait)`):** hides `.wide-only` flanking fauna/rocks so portrait phones frame the complete unclipped hero jellyfish and passing reef fish.
 
-### `assets/chat.svg` (`wallpapers.chat`, `opacity: 0.80`, `~146 KiB`)
-- Lively deep-reef backdrop with **3 pulsing jellyfish**, **6 swimming reef fish** passing calmly across midwater and hiding behind corner rocks, and **4 swaying kelp clusters**.
-- A soft radial `reading-calm` dark corridor keeps unbubbled assistant prose comfortably readable (**`13.78:1` avg / `10.45:1` worst-case** on desktop, **`13.52:1` avg / `10.30:1` worst-case** on mobile, measured by `scripts/visual-test.py`).
-- Portrait mobile mode attenuates `.c-fauna` (`0.56`) and `.c-wide` (`0.45`) for crisp OLED reading.
+### `assets/chat.svg` (`wallpapers.chat`, `opacity: 0.58`, `~154 KiB`)
+- Calm ambient reef backdrop with **3 articulated pulsing jellyfish** along the side wings and **4 articulated fish** routed strictly in the upper (`y: 68..136`) and lower (`y: 752..816`) pelagic bands — zero fish crossing directly behind desktop assistant prose.
+- Corner rocks and swaying kelp sit anchored firmly to the bottom seafloor edge (`y >= 670`) so they never float mid-screen or intrude behind diff/timestamp rows.
+- Portrait mobile mode attenuates `.c-fauna` (`0.48`) and `.c-wide` (`0.36`) for crisp OLED reading.
 
-### `assets/chat-column.svg` (`wallpapers.chatColumn`, `opacity: 0.72`, `~4.3 KiB`)
-- Uses nested `<svg>` anchors (`xMinYMid meet` / `xMaxYMid meet`) wrapped in **horizontal edge-fade `<mask>` elements** (`0% → 100%` across the outer 2.4–6% margin and back to `0%` before prose) so open side panels (Artifacts / Uploaded Files) **never slice glowing bokeh vertically**.
-- Automatically hides `.col-ambient` on narrow split panes and portrait phones (`@media (max-width: 760px), (orientation: portrait)`).
+### `assets/chat-column.svg` (`wallpapers.chatColumn`, `opacity: 0.88`, `~5.2 KiB`)
+- Adds a **borderless feathered dark reading-column scrim** (`#05111d`, horizontal `0% → 0.72 → 0%` gradient) directly behind unbubbled assistant prose — achieving **`15.46:1` avg / `13.64:1` worst-case** (`noiseStd=0.0035`) on desktop and **`15.34:1` avg / `13.49:1` worst-case** (`noiseStd=0.0037`) on mobile as measured by `scripts/visual-test.py`.
+- Softens `.reading-veil` to `0.42` on narrow split panes and portrait phones (`@media (max-width: 760px), (orientation: portrait)`) to preserve the open **Antigravity Remote** ocean look while keeping prose sharp.
+- Uses nested `<svg>` anchors (`xMinYMid meet` / `xMaxYMid meet`) wrapped in **horizontal edge-fade `<mask>` elements** so open side panels (Artifacts / Uploaded Files) **never slice glowing bokeh vertically**, hiding `.col-ambient` on narrow panes.
 
 ---
 
@@ -134,3 +135,4 @@ Luminous Reef replaces the earlier vector-only `pelagic-reef` prototype and stat
 ### Milestones
 
 1. **2026-12-20 (`v1.0.0`):** Built `luminous-reef` on branch `dev/devmiczal` using 7 isolated Nano Banana assets embedded as RGBA `.webp` sprites across 3 hybrid animated SVGs (`home.svg` `150 KiB`, `chat.svg` `146 KiB`, `chat-column.svg` `4.3 KiB`), added right-side-panel testing to `scripts/visual-test.py`, and documented the pipeline in `AGENTS.md` and `docs/ai-agent-guide.md`.
+2. **2026-12-21 (`v1.1.0`):** Split jellyfish and fish sprites into articulated parts (bells + phase-lagged oral arms & independent SVG tentacles; peduncle-hinged wagging fish tails along curved surge-and-glide trajectories), added a feathered dark reading-column scrim in `chat-column.svg` while anchoring `chat.svg` rocks to the bottom edge, brightened `seeds.link` to `#6be2ff` (`12.63:1` / `11.45:1`) for crisp built-in hover states, and added deterministic `--animate` MP4 + `4×2` filmstrip auditing to `scripts/visual-test.py`.

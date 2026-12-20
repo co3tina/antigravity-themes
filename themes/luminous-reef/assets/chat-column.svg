@@ -1,5 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
+    <!-- Borderless feathered dark scrim behind the reading column for crisp unbubbled prose -->
+    <linearGradient id="reading-scrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#05111d" stop-opacity="0"/>
+      <stop offset="5%" stop-color="#05111d" stop-opacity="0.20"/>
+      <stop offset="14%" stop-color="#05111d" stop-opacity="0.72"/>
+      <stop offset="86%" stop-color="#05111d" stop-opacity="0.72"/>
+      <stop offset="95%" stop-color="#05111d" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
+    </linearGradient>
+
     <!-- Soft feathered horizontal masks: guarantee ZERO vertical cuts against open side panels -->
     <linearGradient id="mask-grad-l" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#000"/>
@@ -41,13 +51,15 @@
   </defs>
 
   <style>
+    .reading-veil { opacity: 1.0; }
     .drift-a { animation: dA 23s ease-in-out -4s infinite; }
     .drift-b { animation: dB 29s ease-in-out -11s infinite; }
     .twk-1 { animation: twk 13s ease-in-out -2s infinite; }
     .twk-2 { animation: twk 17s ease-in-out -7s infinite; }
 
-    /* Hide column accents on mobile / narrow split panes */
+    /* Mobile / narrow split panes: soften veil to preserve open ocean Remote look, hide margin bokeh */
     @media (max-width: 760px), (orientation: portrait) {
+      .reading-veil { opacity: 0.42; }
       .col-ambient { display: none; }
     }
 
@@ -70,6 +82,9 @@
       }
     }
   </style>
+
+  <!-- Feathered borderless dark scrim anchoring crisp readability directly behind chat prose -->
+  <rect x="0" y="0" width="100%" height="100%" fill="url(#reading-scrim)" class="reading-veil"/>
 
   <!-- Left reading-column margin (feathered horizontal mask prevents hard cuts) -->
   <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMinYMid meet">

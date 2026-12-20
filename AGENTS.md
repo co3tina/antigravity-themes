@@ -45,10 +45,10 @@ This file is the single source of truth for AI coding agents working in this rep
    - `themes/<slug>/plugin.json` (`name`, `displayName`, `version: "1.0.0"`, `description`, `author`, `homepage`, `repository`).
    - `themes/<slug>/themes/<id>.json` (`<= 64 KiB`, valid JSONC, opaque core seeds, WCAG AA contrast).
    - Optional `themes/<slug>/assets/*.svg` (`<= 512 KiB`, well-formed XML, `xmlns="http://www.w3.org/2000/svg"`, no DTD/`<script>`, mandatory `@media (prefers-reduced-motion: reduce)` when animated) or raster `.webp`/`.png`/`.jpg` (`<= 4 MiB`; aim for `<= 700 KiB` Home and `<= 350 KiB` Chat for fast mobile loads on Antigravity Remote).
-4. **Mandatory Visual Verification Loop (never ship wallpapers blind):**
-   - Run `python3 scripts/visual-test.py <slug>` (add `--frames` for animated SVG Home wallpapers).
-   - Open `.tmp/visual-audit/<slug>/contact-sheet.png`, `01-desktop-home.png`, and `05-mobile-home.png` via `read_file` and critique composition, greeting-pill clearance, unbubbled chat legibility, split-pane behavior, and **Antigravity Remote mobile framing (`390×844`)**.
-   - Iterate and re-run `visual-test.py` until all 6 simulated views look cohesive, balanced, and clutter-free with zero reading-zone contrast warnings.
+4. **Mandatory Visual & Animation Verification Loop (never ship wallpapers blind):**
+   - Run `python3 scripts/visual-test.py <slug> --animate` for animated SVG Home wallpapers (or omit `--animate` for static themes).
+   - Open `.tmp/visual-audit/<slug>/contact-sheet.png`, `01-desktop-home.png`, and `05-mobile-home.png` via `read_file` — AND for animated SVGs, inspect `animation-home.mp4` and `animation-home-filmstrip.png` via `read_file` to verify organic motion, seamless sprite joints, and zero detached limbs.
+   - Iterate and re-run `visual-test.py` until all 6 simulated views and the motion preview look cohesive, smooth, and clutter-free with zero reading-zone contrast warnings.
 5. Generate the preview card: `python3 scripts/generate-previews.py`.
 6. Create `docs/themes/<slug>.md` from `docs/themes/_template.md`.
 7. Add a row to the **Theme Gallery** table in `README.md`.
@@ -65,9 +65,9 @@ When asked to improve, polish, fix, or expand a theme in `themes/<slug>/`:
 3. **Audit wallpapers (if present):**
    - `home`: key focal artwork should sit in the upper region respecting Antigravity's vertical fade mask (`100%` at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`), AND keep the hero centerpiece inside the **Antigravity Remote mobile (`390×844`) safe-zone** — `object-cover` shows only the center ~26% width (`x ≈ 592–1008` on `1600×900`; unclipped interior `x: 630–970`, `y: 48–340`). Keep the lower half calm for the greeting pill and mobile thumb-zone composer.
    - `chat`: keep the center calm and low-contrast (especially for OLED mobile screens in Antigravity Remote) — assistant prose renders directly over the wallpaper with no opaque bubble.
-   - `chatColumn`: anchor left/right decorative elements with nested `<svg>` elements so shapes never distort horizontally when panes resize, **ALWAYS wrap edge decorations in a horizontal edge-fade `<mask>` (`0% -> 100%` over the outer ~4–6% margin) with safe inset padding** so open side panels (Artifacts / Files) never slice glowing orbs or plants vertically, and hide busy margin flourishes on narrow/portrait panes (`@media (max-width: 760px), (orientation: portrait)`).
-   - Check animation smoothness and Chromium compositor performance: animate compositor-friendly CSS properties (`transform`, `opacity`, subtle `stroke-dashoffset`); never animate `<feTurbulence>` (`baseFrequency`/`numOctaves`) or large `<feGaussianBlur>` radii continuously; prefer layered volumetric gradients over heavy per-element SVG filters; use prime-number loop periods with negative `animation-delay`; include mandatory `@media (prefers-reduced-motion: reduce)`; and use layout-reactive `@media` queries (`min-width`, `max-width`, `orientation: portrait`) to adapt scenes across desktop, split panes, and phones. Keep SVG byte size well under `512 KiB`.
-   - Always run `python3 scripts/visual-test.py <slug>` after visual changes and inspect `contact-sheet.png`, `01-desktop-home.png`, and `05-mobile-home.png` via `read_file`.
+   - `chatColumn`: anchor left/right decorative elements with nested `<svg>` elements so shapes never distort horizontally when panes resize, **ALWAYS wrap edge decorations in a horizontal edge-fade `<mask>` (`0% -> 100%` over the outer ~4–6% margin) with safe inset padding** so open side panels (Artifacts / Files) never slice glowing orbs or plants vertically, add a **borderless feathered dark/light reading-column scrim** when busy chat backdrops sit behind unbubbled prose, and hide busy margin flourishes (while softening the scrim if needed for mobile OLED atmosphere) on narrow/portrait panes (`@media (max-width: 760px), (orientation: portrait)`).
+   - Check animation realism & Chromium compositor performance: **never scale whole rigid jellyfish or slide flat fish cutouts on dead-straight `linear` tracks** — split translucent bells from phase-lagged trailing tentacles (4–6 s asymmetric jet-propulsion cycles) and split fish bodies from peduncle-hinged wagging caudal tails (1.2–1.9 s) moving along curved multi-keyframe surge-and-glide paths behind foreground occluders. Animate compositor-friendly CSS properties (`transform`, `opacity`, subtle `stroke-dashoffset`); never animate `<feTurbulence>` (`baseFrequency`/`numOctaves`) or large `<feGaussianBlur>` radii continuously; prefer layered volumetric gradients over heavy per-element SVG filters; include mandatory `@media (prefers-reduced-motion: reduce)`; and use layout-reactive `@media` queries (`min-width`, `max-width`, `orientation: portrait`) to adapt scenes across desktop, split panes, and phones. Keep SVG byte size well under `512 KiB`.
+   - Always run `python3 scripts/visual-test.py <slug> --animate` (for animated wallpapers) after visual changes and inspect `contact-sheet.png`, `01-desktop-home.png`, `05-mobile-home.png`, `animation-home.mp4`, and `animation-home-filmstrip.png` via `read_file`.
 4. **Update metadata & docs:**
    - Bump semantic `version` in `themes/<slug>/plugin.json` (`patch` for tweaks/fixes, `minor` for new variants/wallpapers, `major` for breaking palette redesigns).
    - Regenerate `previews/<slug>/palette.svg` via `python3 scripts/generate-previews.py`.
@@ -101,10 +101,10 @@ bash -n scripts/install.sh
 When creating or visually modifying any theme/wallpaper, also run:
 
 ```bash
-python3 scripts/visual-test.py <slug>
+python3 scripts/visual-test.py <slug> --animate   # omit --animate for static themes
 ```
 
-and inspect `.tmp/visual-audit/<slug>/contact-sheet.png` via `read_file` before finishing.
+and inspect `.tmp/visual-audit/<slug>/contact-sheet.png` (plus `animation-home.mp4` and `animation-home-filmstrip.png` for animated SVGs) via `read_file` before finishing.
 
 When modifying `scripts/install.sh`, also test copy, symlink, list, and uninstall flows against an isolated temp directory (`--target "$(mktemp -d)"`), never against the user's live `~/.gemini/config/plugins/`.
 
