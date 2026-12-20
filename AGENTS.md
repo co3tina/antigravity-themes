@@ -16,10 +16,12 @@ This file is the single source of truth for AI coding agents working in this rep
 - **One plugin per theme:** Each theme lives in its own standalone Google Antigravity plugin directory at `themes/<slug>/` (lowercase kebab-case).
 - **Clean plugin bundles:** Store ONLY runtime Antigravity files inside `themes/<slug>/` (`plugin.json`, `themes/<id>.json`, optional `assets/`). **Never** place preview PNGs, GIFs, or documentation inside `themes/<slug>/`.
 - **Previews & docs live separately:**
-  - `previews/<slug>/palette.svg` (auto-generated) plus optional `home.png`, `chat.png`, `preview.gif` / `preview.webp`.
+  - `previews/<slug>/palette.svg` (auto-generated) plus optional `home.png`, `chat-empty.png`, `chat.png`, `preview.gif` / `preview.webp`.
   - `docs/themes/<slug>.md` (created from `docs/themes/_template.md`).
 - **Safety guardrails:**
   - Never hand-edit `~/.gemini/config/config.json`.
+  - **Never push any branch prefixed with `local/`** (such as `local/wip`) to any remote. Treat `local/*` branches as strictly private local scratchpads. When publishing finished work to `main`, switch to `main` and bring over only the polished final files in clean Conventional Commit(s) (e.g., via `git checkout local/wip -- <paths>` or `git merge --squash`), never exposing raw WIP commit history.
+  - `.tmp/` is a gitignored staging drop-zone for raw user screenshots and recordings. Never force-add (`git add -f`) anything from `.tmp/`.
   - Never use absolute paths, URLs, or symlinks escaping `themes/<slug>/` inside `plugin.json` or `wallpapers`.
   - Never use `.gif` files as Antigravity wallpapers (`.svg` or animated `.webp` only); GIFs belong in `previews/<slug>/`.
   - Never add unsupported top-level fields to `plugin.json` (Antigravity silently drops them; `scripts/validate.py` fails on unknown keys).
@@ -38,7 +40,7 @@ This file is the single source of truth for AI coding agents working in this rep
 4. Generate the preview card: `python3 scripts/generate-previews.py`.
 5. Create `docs/themes/<slug>.md` from `docs/themes/_template.md`.
 6. Add a row to the **Theme Gallery** table in `README.md`.
-7. Validate everything (see Section 5).
+7. Validate everything (see Section 6).
 
 ---
 
@@ -57,11 +59,24 @@ When asked to improve, polish, fix, or expand a theme in `themes/<slug>/`:
    - Bump semantic `version` in `themes/<slug>/plugin.json` (`patch` for tweaks/fixes, `minor` for new variants/wallpapers, `major` for breaking palette redesigns).
    - Regenerate `previews/<slug>/palette.svg` via `python3 scripts/generate-previews.py`.
    - Update `docs/themes/<slug>.md` (palette table, wallpaper notes, milestones) and `README.md` if description, mode, or wallpaper surfaces changed.
-5. **Validate everything** (see Section 5).
+5. **Validate everything** (see Section 6).
 
 ---
 
-## 5. Verification Checklist (Always Run Before Finishing)
+## 5. Workflow: Processing Raw Previews from `.tmp/`
+
+When raw screenshots or screen recordings are placed in `.tmp/` (gitignored):
+
+1. **Inspect & privacy-check:** List `.tmp/` and visually inspect image files to confirm no private emails, API keys, tokens, or personal workspace paths are visible. Stop and flag the user if anything sensitive appears.
+2. **Optimize into `previews/<slug>/`:** Crop/resize/compress using available tools (`ffmpeg`, `magick` / `optipng`, or Python):
+   - Screenshots (`home.png`, `chat-empty.png`, `chat.png`): 1280–1600px wide, target `< 1 MiB` each.
+   - Animated loops (`preview.gif` target `2–5 MiB` via two-pass `palettegen`/`paletteuse`, or `preview.webp` target `1–3 MiB`).
+   - Do **not** modify `.tmp/` originals unless asked, and never force-add `.tmp/` to Git.
+3. **Wire into docs & validate:** Uncomment or add the preview links in `docs/themes/<slug>.md` (and `README.md` if appropriate), then run the verification checklist below.
+
+---
+
+## 6. Verification Checklist (Always Run Before Finishing)
 
 ```bash
 python3 scripts/generate-previews.py
@@ -74,7 +89,7 @@ When modifying `scripts/install.sh`, also test copy, symlink, list, and uninstal
 
 ---
 
-## 6. Mandatory Living Documentation & Self-Improvement Rule
+## 7. Mandatory Living Documentation & Self-Improvement Rule
 
 Every AI agent working in this repository is responsible for keeping documentation and instructions accurate and continuously improving them:
 

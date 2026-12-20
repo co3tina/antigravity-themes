@@ -14,16 +14,16 @@ A bioluminescent deep-sea dark theme built on a calm ocean-navy backdrop (`#0711
 
 ![Abyssal Neon Palette & Syntax Preview](../../previews/abyssal-neon/palette.svg)
 
-> **Screenshots & GIF coming soon:** Place `home.png`, `chat.png`, and `preview.gif` (or `preview.webp`) in `previews/abyssal-neon/` following [docs/preview-capture-guide.md](../preview-capture-guide.md), then uncomment the gallery block below.
+> **Screenshots & GIF coming soon:** Place `home.png`, `chat-empty.png`, `chat.png`, and `preview.gif` (or `preview.webp`) in `previews/abyssal-neon/` — or drop raw captures into `.tmp/` and ask an AI agent to optimize and publish them following [docs/preview-capture-guide.md](../preview-capture-guide.md), then uncomment the gallery block below.
 
 <!--
 ### Animated Preview
 ![Abyssal Neon Animated Preview](../../previews/abyssal-neon/preview.gif)
 
 ### Screenshots
-| Home View | Chat View |
-| :---: | :---: |
-| ![Abyssal Neon Home](../../previews/abyssal-neon/home.png) | ![Abyssal Neon Chat](../../previews/abyssal-neon/chat.png) |
+| Home View | Empty Chat | Chat with Text & Code |
+| :---: | :---: | :---: |
+| ![Abyssal Neon Home](../../previews/abyssal-neon/home.png) | ![Abyssal Neon Empty Chat](../../previews/abyssal-neon/chat-empty.png) | ![Abyssal Neon Chat](../../previews/abyssal-neon/chat.png) |
 -->
 
 ---

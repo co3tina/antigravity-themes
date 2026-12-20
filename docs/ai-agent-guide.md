@@ -170,6 +170,9 @@ Users can paste these prompts to have an AI agent improve themes or documentatio
 ### Add a companion Light mode
 > "Add a paired Light mode variant to `themes/<slug>/` sharing the same preset `label`, maintaining the theme's visual identity and WCAG AA contrast. Regenerate `previews/<slug>/palette.svg`, update `docs/themes/<slug>.md` and `README.md`, bump the minor version, and validate."
 
+### Optimize screenshots/recordings from `.tmp/` into Visual Previews
+> "Inspect the raw captures in `.tmp/` for `<slug>` following `AGENTS.md` and `docs/preview-capture-guide.md`. Check them for any sensitive information first, then optimize and save them to `previews/<slug>/` (`home.png`, `chat-empty.png`, `chat.png`, `preview.gif` or `preview.webp`), wire them into `docs/themes/<slug>.md` (and `README.md` if appropriate), and run `python3 scripts/validate.py`."
+
 ### Audit & improve docs and AI instructions
 > "Review `README.md`, `AGENTS.md`, `docs/`, and `scripts/validate.py` for outdated statements, gaps, or unclear instructions. Tighten and improve them in English while keeping them concise and consistent, then run all validation checks."
 
@@ -181,4 +184,6 @@ Before concluding any task, verify:
 - [ ] Were any user-facing behaviors, flags, paths, or theme specs changed? Update `README.md`, `docs/installation-linux.md`, `docs/preview-capture-guide.md`, or `docs/themes/<slug>.md`.
 - [ ] Did you discover an Antigravity limitation, validation edge case, or repeated friction point? Document it concisely in `AGENTS.md` / `docs/ai-agent-guide.md` and consider encoding it as a check in `scripts/validate.py`.
 - [ ] Is all repository content in English (while replying to the user in their language)?
+- [ ] If working on a `local/*` branch (e.g., `local/wip`), did you keep it strictly local and never push it to any remote?
+- [ ] Were raw files in `.tmp/` kept out of Git (never force-added)?
 - [ ] Do all checks pass (`validate.py`, `generate-previews.py --check`, `bash -n scripts/install.sh`)?

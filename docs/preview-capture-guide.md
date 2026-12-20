@@ -10,6 +10,7 @@ Store previews in `previews/<slug>/` (never inside `themes/<slug>/`):
 | :--- | :--- | :--- |
 | `palette.svg` | UI colors, syntax card, WCAG AA badges | Auto-generated (`python3 scripts/generate-previews.py`) |
 | `home.png` | Home view with wallpaper and greeting | PNG, 1280×800 or 1600×900, `< 1 MiB` |
+| `chat-empty.png` | Empty chat view showing `chat` + `chatColumn` wallpaper unobstructed | PNG, 1280×800 or 1600×900, `< 1 MiB` |
 | `chat.png` | Active chat with prose, code block, and wallpaper | PNG, 1280×800 or 1600×900, `< 1 MiB` |
 | `preview.gif` | Short loop showing animated SVG motion | GIF, 1200–1280px wide, 12–15 fps, `2–5 MiB` |
 | `preview.webp` | Higher-quality, smaller alternative to GIF | Animated WebP, 1200–1280px wide, `1–3 MiB` |
@@ -25,11 +26,13 @@ Store previews in `previews/<slug>/` (never inside `themes/<slug>/`):
 2. Choose **Window** (cleanest framing) or **Selection**.
 3. Save the resulting PNG as:
    - `previews/<slug>/home.png` (New Chat / Home screen)
-   - `previews/<slug>/chat.png` (Conversation with code block visible)
+   - `previews/<slug>/chat-empty.png` (Empty conversation showing background wallpaper unobstructed)
+   - `previews/<slug>/chat.png` (Conversation with assistant prose, user prompt, and code block visible)
 
 ### wlroots Compositors (Sway / Hyprland)
 ```bash
 grim -g "$(slurp)" previews/<slug>/home.png
+grim -g "$(slurp)" previews/<slug>/chat-empty.png
 grim -g "$(slurp)" previews/<slug>/chat.png
 ```
 
@@ -94,13 +97,27 @@ ffmpeg -y -i "$INPUT" \
 
 ---
 
-## 4. Linking Previews in Documentation
+## 4. AI-Assisted Optimization via `.tmp/`
+
+If you prefer not to crop and optimize files manually:
+
+1. Drop raw screenshots or recordings (`.png`, `.webm`, `.mp4`) into `.tmp/` at the repository root. `.tmp/` is listed in `.gitignore`, so raw captures are never committed or pushed.
+2. Ask an AI agent to process them (see the copy-paste prompt in [docs/ai-agent-guide.md](./ai-agent-guide.md)). The agent will:
+   - Check images for sensitive info (emails, API keys, private paths) and flag anything before proceeding.
+   - Crop, resize, and optimize them using `ffmpeg`, `magick` / `optipng`, or Python into `previews/<slug>/`.
+   - Wire the final assets into `docs/themes/<slug>.md` (and `README.md` if appropriate) and run `python3 scripts/validate.py`.
+
+---
+
+## 5. Linking Previews in Documentation
 
 1. Add or update the preview images in `docs/themes/<slug>.md`:
    ```markdown
    ![Animated Preview](../../previews/<slug>/preview.gif)
-   ![Home View](../../previews/<slug>/home.png)
-   ![Chat View](../../previews/<slug>/chat.png)
+
+   | Home | Empty Chat | Chat with Text & Code |
+   | :---: | :---: | :---: |
+   | ![Home View](../../previews/<slug>/home.png) | ![Empty Chat View](../../previews/<slug>/chat-empty.png) | ![Chat View](../../previews/<slug>/chat.png) |
    ```
 2. Update the thumbnail cell in the **Theme Gallery** table in the root [README.md](../README.md) if you want the animated preview or screenshot featured there.
 3. Run `python3 scripts/validate.py` and confirm everything passes before committing.

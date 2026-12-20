@@ -19,9 +19,9 @@ One- or two-sentence description of the mood, color palette, and standout featur
 ![Theme Name Animated Preview](../../previews/<slug>/preview.gif)
 
 ### Screenshots
-| Home | Chat |
-| :---: | :---: |
-| ![Home View](../../previews/<slug>/home.png) | ![Chat View](../../previews/<slug>/chat.png) |
+| Home | Empty Chat | Chat with Text & Code |
+| :---: | :---: | :---: |
+| ![Home View](../../previews/<slug>/home.png) | ![Empty Chat View](../../previews/<slug>/chat-empty.png) | ![Chat View](../../previews/<slug>/chat.png) |
 -->
 
 ---
