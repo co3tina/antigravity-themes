@@ -17,47 +17,82 @@
       <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Subtle bioluminescent fills -->
+    <!-- Subtle bioluminescent jellyfish fills -->
     <linearGradient id="jelly-fill-cyan" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4deeea" stop-opacity="0.22"/>
-      <stop offset="65%" stop-color="#38d9d9" stop-opacity="0.07"/>
+      <stop offset="0%" stop-color="#4deeea" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#38d9d9" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#38d9d9" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <linearGradient id="jelly-inner-cyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#99f6e4" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#38d9d9" stop-opacity="0.01"/>
     </linearGradient>
 
     <linearGradient id="jelly-fill-violet" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.20"/>
-      <stop offset="65%" stop-color="#c084fc" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.22"/>
+      <stop offset="58%" stop-color="#c084fc" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <linearGradient id="jelly-inner-violet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0abfc" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#c084fc" stop-opacity="0.01"/>
     </linearGradient>
 
     <linearGradient id="jelly-fill-mint" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.20"/>
+      <stop offset="65%" stop-color="#38d9d9" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#5eead4" stop-opacity="0.01"/>
     </linearGradient>
 
+    <!-- Fish body and fin fills -->
     <linearGradient id="fish-fill-cyan" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="65%" stop-color="#4deeea" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#7ae7e5" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <linearGradient id="fish-fin-cyan" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.02"/>
     </linearGradient>
 
     <linearGradient id="fish-fill-violet" x1="1" y1="0" x2="0" y2="0">
       <stop offset="0%" stop-color="#c084fc" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#c084fc" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.20"/>
     </linearGradient>
 
+    <linearGradient id="fish-fin-violet" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#f0abfc" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <!-- Kelp stipes and translucent blades -->
     <linearGradient id="kelp-grad-mint" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.08"/>
-      <stop offset="60%" stop-color="#5eead4" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#5eead4" stop-opacity="0.52"/>
       <stop offset="100%" stop-color="#7ae7e5" stop-opacity="0.72"/>
     </linearGradient>
 
     <linearGradient id="kelp-grad-violet" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0%" stop-color="#a855f7" stop-opacity="0.06"/>
-      <stop offset="60%" stop-color="#c084fc" stop-opacity="0.44"/>
-      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#c084fc" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.64"/>
     </linearGradient>
 
-    <!-- Soft neon glow filters (non-glaring) -->
+    <linearGradient id="blade-fill-mint" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <linearGradient id="blade-fill-violet" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <!-- Soft neon glow filters (grouped per layer to stay GPU-friendly) -->
     <filter id="glow-soft" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="2.6" result="blur"/>
       <feMerge>
@@ -76,88 +111,288 @@
   </defs>
 
   <style>
-    .jelly-1 { animation: floatA 26s ease-in-out infinite; }
-    .jelly-2 { animation: floatB 32s ease-in-out infinite; }
-    .jelly-3 { animation: floatC 24s ease-in-out infinite; }
+    /* Jellyfish: prime-number periods with synchronized bell contraction and thrust */
+    .jelly-1 { animation: jellyDrift1 29s linear infinite; }
+    .bell-pulse-1 { transform-box: fill-box; transform-origin: 50% 42%; animation: bellPulse1 29s linear infinite; }
 
-    .bell-pulse-1 { transform-box: fill-box; transform-origin: 50% 45%; animation: bellPulse 9s ease-in-out infinite; }
-    .bell-pulse-2 { transform-box: fill-box; transform-origin: 50% 45%; animation: bellPulse 11s ease-in-out -3s infinite; }
-    .bell-pulse-3 { transform-box: fill-box; transform-origin: 50% 45%; animation: bellPulse 8.5s ease-in-out -5s infinite; }
+    .jelly-2 { animation: jellyDrift2 37s linear -9s infinite; }
+    .bell-pulse-2 { transform-box: fill-box; transform-origin: 50% 42%; animation: bellPulse2 37s linear -9s infinite; }
 
-    .tentacle-a { transform-box: fill-box; transform-origin: 50% 0%; animation: tentacleSway 10s ease-in-out infinite; }
-    .tentacle-b { transform-box: fill-box; transform-origin: 50% 0%; animation: tentacleSway 12s ease-in-out -4s infinite; }
+    .jelly-3 { animation: jellyDrift3 31s linear -14s infinite; }
+    .bell-pulse-3 { transform-box: fill-box; transform-origin: 50% 42%; animation: bellPulse3 31s linear -14s infinite; }
 
-    .school-right { animation: swimRight 38s linear infinite; }
-    .school-left { animation: swimLeft 44s linear -14s infinite; }
-    .fish-bob-1 { animation: fishBob 7s ease-in-out infinite; }
-    .fish-bob-2 { animation: fishBob 8.5s ease-in-out -2.5s infinite; }
+    /* Trailing tentacles and oral arms with staggered phases */
+    .oral-arms-a { transform-box: fill-box; transform-origin: 50% 0%; animation: oralSway 8.5s ease-in-out infinite; }
+    .oral-arms-b { transform-box: fill-box; transform-origin: 50% 0%; animation: oralSway 10.5s ease-in-out -3.2s infinite; }
+    .tentacles-outer-l { transform-box: fill-box; transform-origin: 50% 0%; animation: tentacleWaveL 7.5s ease-in-out -1.8s infinite; }
+    .tentacles-outer-r { transform-box: fill-box; transform-origin: 50% 0%; animation: tentacleWaveR 9.5s ease-in-out -3.4s infinite; }
 
-    .kelp-left-1 { transform-origin: 85px 860px; animation: kelpSway 22s ease-in-out infinite; }
-    .kelp-left-2 { transform-origin: 160px 880px; animation: kelpSway 26s ease-in-out -6s infinite; }
-    .kelp-right-1 { transform-origin: 1515px 860px; animation: kelpSway 24s ease-in-out -3s infinite; }
-    .kelp-right-2 { transform-origin: 1430px 880px; animation: kelpSway 20s ease-in-out -9s infinite; }
+    /* Fish schools: burst-and-glide horizontal travel + pitch + staggered bobbing */
+    .school-right { animation: swimBurstRight 37s linear infinite; }
+    .school-pitch-1 { transform-box: fill-box; transform-origin: 50% 50%; animation: fishPitch1 37s linear infinite; }
 
-    .p1 { animation: twinkle 9s ease-in-out infinite; }
-    .p2 { animation: twinkle 13s ease-in-out -4s infinite; }
-    .p3 { animation: twinkle 11s ease-in-out -7s infinite; }
+    .school-left { animation: swimBurstLeft 43s linear -15s infinite; }
+    .school-pitch-2 { transform-box: fill-box; transform-origin: 50% 50%; animation: fishPitch2 43s linear -15s infinite; }
 
-    @keyframes floatA {
-      0%, 100% { transform: translate(0px, 0px) rotate(-1.5deg); }
-      50% { transform: translate(16px, -22px) rotate(2deg); }
+    .fish-bob-a { animation: fishBobA 6.5s ease-in-out infinite; }
+    .fish-bob-b { animation: fishBobB 7.8s ease-in-out -2.4s infinite; }
+    .fish-bob-c { animation: fishBobA 5.9s ease-in-out -4.1s infinite; }
+
+    /* Forked caudal fins anchored cleanly at the peduncle (x=0) */
+    .tail-wag-r { transform-box: fill-box; transform-origin: 100% 50%; animation: tailWagR 1.9s ease-in-out infinite; }
+    .tail-wag-r-slow { transform-box: fill-box; transform-origin: 100% 50%; animation: tailWagR 2.3s ease-in-out -0.8s infinite; }
+    .tail-wag-r-fast { transform-box: fill-box; transform-origin: 100% 50%; animation: tailWagR 1.7s ease-in-out -0.4s infinite; }
+
+    .tail-wag-l { transform-box: fill-box; transform-origin: 0% 50%; animation: tailWagL 2.2s ease-in-out infinite; }
+    .tail-wag-l-slow { transform-box: fill-box; transform-origin: 0% 50%; animation: tailWagL 2.6s ease-in-out -1.1s infinite; }
+    .tail-wag-l-mid { transform-box: fill-box; transform-origin: 0% 50%; animation: tailWagL 2.0s ease-in-out -0.5s infinite; }
+
+    /* Kelp: two-segment swaying (small root bend, wider canopy lag) */
+    .kelp-base-l1 { transform-origin: 85px 865px; animation: kelpRootA 23s ease-in-out infinite; }
+    .kelp-top-l1 { transform-origin: 84px 475px; animation: kelpTopA 19s ease-in-out -2.5s infinite; }
+
+    .kelp-base-l2 { transform-origin: 162px 885px; animation: kelpRootB 29s ease-in-out -7s infinite; }
+    .kelp-top-l2 { transform-origin: 170px 495px; animation: kelpTopB 21s ease-in-out -4.5s infinite; }
+
+    .kelp-base-r1 { transform-origin: 1515px 865px; animation: kelpRootB 26s ease-in-out -4s infinite; }
+    .kelp-top-r1 { transform-origin: 1516px 470px; animation: kelpTopB 18s ease-in-out -6.5s infinite; }
+
+    .kelp-base-r2 { transform-origin: 1432px 885px; animation: kelpRootA 24s ease-in-out -10s infinite; }
+    .kelp-top-r2 { transform-origin: 1424px 495px; animation: kelpTopA 22s ease-in-out -3.5s infinite; }
+
+    /* Plankton: soft twinkle combined with slow elliptical drift */
+    .p1 { animation: twinkleA 11s ease-in-out infinite, driftA 23s ease-in-out infinite; }
+    .p2 { animation: twinkleB 13s ease-in-out -4s infinite, driftB 29s ease-in-out -6s infinite; }
+    .p3 { animation: twinkleA 17s ease-in-out -7s infinite, driftC 19s ease-in-out -3s infinite; }
+    .micro-a { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkleB 15s ease-in-out -2s infinite, microDriftA 29s ease-in-out infinite; }
+    .micro-b { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkleA 19s ease-in-out -8s infinite, microDriftB 31s ease-in-out -5s infinite; }
+
+    /* Jellyfish 1 (29s): 2 calm pulses + 1 livelier burst at 65-75% */
+    @keyframes jellyDrift1 {
+      0% { transform: translate(0px, 0px) rotate(-1.6deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      9% { transform: translate(4px, -7px) rotate(0.4deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      17% { transform: translate(11px, -18px) rotate(1.8deg); animation-timing-function: ease-in-out; }
+      33% { transform: translate(18px, -4px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      41% { transform: translate(22px, -12px) rotate(1.0deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      49% { transform: translate(27px, -22px) rotate(2.3deg); animation-timing-function: ease-in-out; }
+      64% { transform: translate(14px, -5px) rotate(0.6deg); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      70% { transform: translate(9px, -19px) rotate(-1.8deg); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      76% { transform: translate(3px, -31px) rotate(-2.8deg); animation-timing-function: ease-in-out; }
+      90% { transform: translate(-2px, -11px) rotate(-2.0deg); animation-timing-function: ease-in-out; }
+      100% { transform: translate(0px, 0px) rotate(-1.6deg); }
     }
-    @keyframes floatB {
-      0%, 100% { transform: translate(0px, 0px) rotate(1.5deg); }
-      50% { transform: translate(-20px, -18px) rotate(-2deg); }
+    @keyframes bellPulse1 {
+      0% { transform: scale(1.0, 1.0); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      9% { transform: scale(0.92, 1.07); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      17% { transform: scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+      33% { transform: scale(1.01, 0.99); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      41% { transform: scale(0.93, 1.06); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      49% { transform: scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+      64% { transform: scale(1.02, 0.98); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      70% { transform: scale(0.89, 1.10); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      76% { transform: scale(1.07, 0.93); animation-timing-function: ease-in-out; }
+      90% { transform: scale(1.01, 0.99); animation-timing-function: ease-in-out; }
+      100% { transform: scale(1.0, 1.0); }
     }
-    @keyframes floatC {
-      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-      50% { transform: translate(12px, -16px) rotate(-1.8deg); }
+
+    /* Jellyfish 2 (37s): 2 calm pulses + 1 livelier burst at 62-72% */
+    @keyframes jellyDrift2 {
+      0% { transform: translate(0px, 0px) rotate(1.4deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      8% { transform: translate(-5px, -8px) rotate(-0.6deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      16% { transform: translate(-12px, -18px) rotate(-2.0deg); animation-timing-function: ease-in-out; }
+      34% { transform: translate(-20px, -3px) rotate(0.8deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      42% { transform: translate(-24px, -11px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      50% { transform: translate(-28px, -21px) rotate(-2.1deg); animation-timing-function: ease-in-out; }
+      62% { transform: translate(-18px, -6px) rotate(0.2deg); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      67% { transform: translate(-11px, -20px) rotate(2.1deg); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      73% { transform: translate(-4px, -30px) rotate(2.9deg); animation-timing-function: ease-in-out; }
+      89% { transform: translate(2px, -9px) rotate(1.8deg); animation-timing-function: ease-in-out; }
+      100% { transform: translate(0px, 0px) rotate(1.4deg); }
     }
-    @keyframes bellPulse {
-      0%, 100% { transform: scale(1, 1); }
-      45% { transform: scale(1.06, 0.94); }
-      70% { transform: scale(0.97, 1.04); }
+    @keyframes bellPulse2 {
+      0% { transform: scale(1.0, 1.0); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      8% { transform: scale(0.92, 1.08); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      16% { transform: scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+      34% { transform: scale(1.01, 0.99); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      42% { transform: scale(0.93, 1.07); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      50% { transform: scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+      62% { transform: scale(1.02, 0.98); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      67% { transform: scale(0.89, 1.11); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      73% { transform: scale(1.06, 0.93); animation-timing-function: ease-in-out; }
+      89% { transform: scale(1.01, 0.99); animation-timing-function: ease-in-out; }
+      100% { transform: scale(1.0, 1.0); }
     }
-    @keyframes tentacleSway {
-      0%, 100% { transform: skewX(-3.5deg); }
-      50% { transform: skewX(3.5deg); }
+
+    /* Jellyfish 3 (31s): gentle deep-sea drift with a lively burst around 52-60% */
+    @keyframes jellyDrift3 {
+      0% { transform: translate(0px, 0px) rotate(0.8deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      10% { transform: translate(4px, -7px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      19% { transform: translate(9px, -15px) rotate(-1.6deg); animation-timing-function: ease-in-out; }
+      38% { transform: translate(15px, -3px) rotate(1.1deg); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      45% { transform: translate(12px, -15px) rotate(-1.2deg); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      52% { transform: translate(7px, -25px) rotate(-2.2deg); animation-timing-function: ease-in-out; }
+      72% { transform: translate(-2px, -8px) rotate(0.9deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      80% { transform: translate(1px, -15px) rotate(1.6deg); animation-timing-function: ease-in-out; }
+      100% { transform: translate(0px, 0px) rotate(0.8deg); }
     }
-    @keyframes swimRight {
-      0% { transform: translateX(-260px); opacity: 0; }
-      8% { opacity: 0.85; }
-      90% { opacity: 0.85; }
-      100% { transform: translateX(1860px); opacity: 0; }
+    @keyframes bellPulse3 {
+      0% { transform: scale(1.0, 1.0); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      10% { transform: scale(0.92, 1.08); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      19% { transform: scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+      38% { transform: scale(1.02, 0.98); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      45% { transform: scale(0.89, 1.10); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      52% { transform: scale(1.06, 0.94); animation-timing-function: ease-in-out; }
+      72% { transform: scale(1.01, 0.99); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
+      80% { transform: scale(0.93, 1.06); animation-timing-function: ease-in-out; }
+      100% { transform: scale(1.0, 1.0); }
     }
-    @keyframes swimLeft {
-      0% { transform: translateX(1860px); opacity: 0; }
-      8% { opacity: 0.78; }
-      90% { opacity: 0.78; }
-      100% { transform: translateX(-260px); opacity: 0; }
+
+    @keyframes oralSway {
+      0%, 100% { transform: skewX(-4.5deg) scaleY(1.0); }
+      50% { transform: skewX(4.8deg) scaleY(1.04); }
     }
-    @keyframes fishBob {
+    @keyframes tentacleWaveL {
+      0%, 100% { transform: skewX(-5.2deg) rotate(1.2deg); }
+      50% { transform: skewX(4.2deg) rotate(-1.4deg); }
+    }
+    @keyframes tentacleWaveR {
+      0%, 100% { transform: skewX(4.8deg) rotate(-1.2deg); }
+      50% { transform: skewX(-4.6deg) rotate(1.4deg); }
+    }
+
+    /* Fish School 1: burst-and-glide swimming right (37s) */
+    @keyframes swimBurstRight {
+      0% { transform: translateX(-280px); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
+      6% { opacity: 0.88; }
+      14% { transform: translateX(130px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      29% { transform: translateX(310px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      37% { transform: translateX(690px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56% { transform: translateX(890px); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      65% { transform: translateX(1290px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      82% { transform: translateX(1520px); animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
+      91% { opacity: 0.86; }
+      100% { transform: translateX(1880px); opacity: 0; }
+    }
+    @keyframes fishPitch1 {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      14% { transform: translateY(-9px) rotate(-1.8deg); }
+      29% { transform: translateY(3px) rotate(1.0deg); }
+      37% { transform: translateY(-12px) rotate(-2.2deg); }
+      56% { transform: translateY(5px) rotate(1.2deg); }
+      65% { transform: translateY(-7px) rotate(-1.6deg); }
+      82% { transform: translateY(2px) rotate(0.8deg); }
+    }
+
+    /* Fish School 2: burst-and-glide swimming left (43s) */
+    @keyframes swimBurstLeft {
+      0% { transform: translateX(1880px); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
+      7% { opacity: 0.82; }
+      17% { transform: translateX(1420px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      33% { transform: translateX(1210px); animation-timing-function: cubic-bezier(0.38, 0, 0.22, 1); }
+      42% { transform: translateX(810px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      60% { transform: translateX(610px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      69% { transform: translateX(220px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      85% { transform: translateX(10px); animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
+      91% { opacity: 0.80; }
+      100% { transform: translateX(-280px); opacity: 0; }
+    }
+    @keyframes fishPitch2 {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      17% { transform: translateY(-10px) rotate(1.8deg); }
+      33% { transform: translateY(4px) rotate(-1.1deg); }
+      42% { transform: translateY(-8px) rotate(1.5deg); }
+      60% { transform: translateY(6px) rotate(-1.2deg); }
+      69% { transform: translateY(-11px) rotate(2.1deg); }
+      85% { transform: translateY(2px) rotate(-0.8deg); }
+    }
+
+    @keyframes fishBobA {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+      50% { transform: translateY(-6px); }
     }
-    @keyframes kelpSway {
+    @keyframes fishBobB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(5px); }
+    }
+
+    @keyframes tailWagR {
+      0%, 100% { transform: scaleX(1.0) skewY(0deg); }
+      25% { transform: scaleX(0.76) skewY(4.2deg); }
+      50% { transform: scaleX(0.96) skewY(0deg); }
+      75% { transform: scaleX(0.78) skewY(-4.2deg); }
+    }
+    @keyframes tailWagL {
+      0%, 100% { transform: scaleX(1.0) skewY(0deg); }
+      25% { transform: scaleX(0.78) skewY(-4deg); }
+      50% { transform: scaleX(0.96) skewY(0deg); }
+      75% { transform: scaleX(0.76) skewY(4deg); }
+    }
+
+    /* Kelp two-segment swaying */
+    @keyframes kelpRootA {
+      0%, 100% { transform: rotate(-1.1deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+    @keyframes kelpRootB {
+      0%, 100% { transform: rotate(1.0deg); }
+      50% { transform: rotate(-1.2deg); }
+    }
+    @keyframes kelpTopA {
       0%, 100% { transform: rotate(-2.4deg); }
       50% { transform: rotate(2.6deg); }
     }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.14; }
-      50% { opacity: 0.52; }
+    @keyframes kelpTopB {
+      0%, 100% { transform: rotate(2.3deg); }
+      50% { transform: rotate(-2.5deg); }
+    }
+
+    /* Plankton twinkling and elliptical drift */
+    @keyframes twinkleA {
+      0%, 100% { opacity: 0.16; }
+      50% { opacity: 0.56; }
+    }
+    @keyframes twinkleB {
+      0%, 100% { opacity: 0.12; }
+      45% { opacity: 0.48; }
+    }
+    @keyframes driftA {
+      0%, 100% { transform: translate(0px, 0px); }
+      33% { transform: translate(8px, -11px); }
+      66% { transform: translate(-6px, -18px); }
+    }
+    @keyframes driftB {
+      0%, 100% { transform: translate(0px, 0px); }
+      35% { transform: translate(-9px, -8px); }
+      70% { transform: translate(7px, -15px); }
+    }
+    @keyframes driftC {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(6px, -14px); }
+    }
+    @keyframes microDriftA {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(11px, -16px) rotate(24deg); }
+    }
+    @keyframes microDriftB {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(-10px, -13px) rotate(-22deg); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .jelly-1, .jelly-2, .jelly-3,
       .bell-pulse-1, .bell-pulse-2, .bell-pulse-3,
-      .tentacle-a, .tentacle-b,
-      .school-right, .school-left, .fish-bob-1, .fish-bob-2,
-      .kelp-left-1, .kelp-left-2, .kelp-right-1, .kelp-right-2,
-      .p1, .p2, .p3 {
+      .oral-arms-a, .oral-arms-b, .tentacles-outer-l, .tentacles-outer-r,
+      .school-right, .school-pitch-1, .school-left, .school-pitch-2,
+      .fish-bob-a, .fish-bob-b, .fish-bob-c,
+      .tail-wag-r, .tail-wag-r-slow, .tail-wag-r-fast,
+      .tail-wag-l, .tail-wag-l-slow, .tail-wag-l-mid,
+      .kelp-base-l1, .kelp-top-l1, .kelp-base-l2, .kelp-top-l2,
+      .kelp-base-r1, .kelp-top-r1, .kelp-base-r2, .kelp-top-r2,
+      .p1, .p2, .p3, .micro-a, .micro-b {
         animation: none !important;
       }
-      .school-right { transform: translateX(480px); opacity: 0.7; }
-      .school-left { transform: translateX(1020px); opacity: 0.65; }
+      .school-right { transform: translateX(480px); opacity: 0.72; }
+      .school-left { transform: translateX(1040px); opacity: 0.68; }
     }
   </style>
 
@@ -166,139 +401,329 @@
   <rect width="1600" height="900" fill="url(#top-aura-cyan)"/>
   <rect width="1600" height="900" fill="url(#top-aura-violet)"/>
 
-  <!-- Bioluminescent plankton -->
+  <!-- Bioluminescent plankton and subtle marine micro-forms -->
   <g filter="url(#glow-subtle)">
-    <circle class="p1" cx="290" cy="88" r="2.1" fill="#7ae7e5"/>
-    <circle class="p2" cx="465" cy="172" r="1.6" fill="#c084fc"/>
-    <circle class="p3" cx="630" cy="95" r="1.8" fill="#5eead4"/>
+    <circle class="p1" cx="285" cy="88" r="2.0" fill="#7ae7e5"/>
+    <circle class="p2" cx="465" cy="172" r="1.5" fill="#c084fc"/>
+    <circle class="p3" cx="630" cy="94" r="1.8" fill="#5eead4"/>
     <circle class="p1" cx="815" cy="148" r="2.0" fill="#7ae7e5"/>
-    <circle class="p2" cx="980" cy="76" r="1.7" fill="#e879f9"/>
-    <circle class="p3" cx="1145" cy="195" r="2.2" fill="#5eead4"/>
-    <circle class="p1" cx="1310" cy="112" r="1.8" fill="#c084fc"/>
-    <circle class="p2" cx="350" cy="310" r="1.5" fill="#5eead4"/>
-    <circle class="p3" cx="720" cy="275" r="1.6" fill="#7ae7e5"/>
-    <circle class="p1" cx="1060" cy="315" r="1.7" fill="#c084fc"/>
-    <circle class="p2" cx="1245" cy="380" r="1.9" fill="#5eead4"/>
-    <circle class="p3" cx="215" cy="240" r="1.8" fill="#e879f9"/>
-  </g>
+    <circle class="p2" cx="980" cy="76" r="1.6" fill="#e879f9"/>
+    <circle class="p3" cx="1145" cy="195" r="2.1" fill="#5eead4"/>
+    <circle class="p1" cx="1310" cy="112" r="1.7" fill="#c084fc"/>
+    <circle class="p2" cx="350" cy="312" r="1.5" fill="#5eead4"/>
+    <circle class="p3" cx="720" cy="276" r="1.6" fill="#7ae7e5"/>
+    <circle class="p1" cx="1060" cy="316" r="1.7" fill="#c084fc"/>
+    <circle class="p2" cx="1245" cy="378" r="1.8" fill="#5eead4"/>
+    <circle class="p3" cx="215" cy="242" r="1.7" fill="#e879f9"/>
+    <circle class="p1" cx="555" cy="238" r="1.2" fill="#99f6e4"/>
+    <circle class="p2" cx="1385" cy="260" r="1.3" fill="#d8b4fe"/>
 
-  <!-- Marine plants / kelp on the left -->
-  <g filter="url(#glow-subtle)" fill="none" stroke-linecap="round">
-    <g class="kelp-left-1">
-      <path d="M 85 860 C 62 720, 118 610, 82 470 C 56 360, 112 250, 88 145" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
-      <path d="M 88 455 C 122 425, 140 390, 146 355" stroke="#5eead4" stroke-opacity="0.52" stroke-width="1.6"/>
-      <path d="M 79 340 C 48 315, 36 285, 32 252" stroke="#5eead4" stroke-opacity="0.56" stroke-width="1.5"/>
-      <path d="M 94 240 C 125 215, 138 188, 142 162" stroke="#7ae7e5" stroke-opacity="0.62" stroke-width="1.5"/>
-      <circle cx="88" cy="145" r="3" fill="#7ae7e5" fill-opacity="0.7"/>
-      <circle cx="142" cy="162" r="2.2" fill="#5eead4" fill-opacity="0.6"/>
+    <!-- Tiny luminous diatoms / 4-point star motes -->
+    <g transform="translate(525, 118)" fill="none" stroke="#7ae7e5" stroke-width="0.9" stroke-linecap="round">
+      <g class="micro-a">
+        <path d="M 0 -5.5 C 0.8 -1.2, 1.2 -0.8, 5.5 0 C 1.2 0.8, 0.8 1.2, 0 5.5 C -0.8 1.2, -1.2 0.8, -5.5 0 C -1.2 -0.8, -0.8 -1.2, 0 -5.5 Z" fill="#7ae7e5" fill-opacity="0.22"/>
+      </g>
     </g>
-
-    <g class="kelp-left-2">
-      <path d="M 160 880 C 190 740, 136 620, 174 490 C 198 395, 152 315, 178 230" stroke="url(#kelp-grad-violet)" stroke-width="1.9"/>
-      <path d="M 169 475 C 138 448, 128 418, 124 388" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.4"/>
-      <path d="M 176 345 C 206 322, 218 296, 222 268" stroke="#d8b4fe" stroke-opacity="0.5" stroke-width="1.4"/>
-      <circle cx="178" cy="230" r="2.5" fill="#e879f9" fill-opacity="0.62"/>
+    <g transform="translate(1038, 128)" fill="none" stroke="#d8b4fe" stroke-width="0.9" stroke-linecap="round">
+      <g class="micro-b">
+        <path d="M 0 -5 C 0.7 -1.1, 1.1 -0.7, 5 0 C 1.1 0.7, 0.7 1.1, 0 5 C -0.7 1.1, -1.1 0.7, -5 0 C -1.1 -0.7, -0.7 -1.1, 0 -5 Z" fill="#e879f9" fill-opacity="0.2"/>
+      </g>
     </g>
-  </g>
-
-  <!-- Marine plants / kelp on the right -->
-  <g filter="url(#glow-subtle)" fill="none" stroke-linecap="round">
-    <g class="kelp-right-1">
-      <path d="M 1515 860 C 1540 715, 1482 605, 1518 460 C 1542 355, 1492 250, 1512 150" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
-      <path d="M 1512 440 C 1478 412, 1462 378, 1458 345" stroke="#5eead4" stroke-opacity="0.52" stroke-width="1.6"/>
-      <path d="M 1520 330 C 1550 305, 1562 276, 1566 245" stroke="#5eead4" stroke-opacity="0.56" stroke-width="1.5"/>
-      <path d="M 1506 235 C 1476 212, 1462 185, 1458 158" stroke="#7ae7e5" stroke-opacity="0.62" stroke-width="1.5"/>
-      <circle cx="1512" cy="150" r="3" fill="#7ae7e5" fill-opacity="0.7"/>
-      <circle cx="1458" cy="158" r="2.2" fill="#5eead4" fill-opacity="0.6"/>
+    <g transform="translate(760, 198)" fill="none" stroke="#5eead4" stroke-width="0.85">
+      <g class="micro-a">
+        <path d="M -5 0 C -2 -2, 2 -2, 5 0 C 2 2, -2 2, -5 0 Z" fill="#5eead4" fill-opacity="0.18"/>
+        <circle cx="0" cy="0" r="0.8" fill="#99f6e4"/>
+      </g>
     </g>
-
-    <g class="kelp-right-2">
-      <path d="M 1430 880 C 1402 745, 1455 625, 1420 495 C 1396 405, 1440 325, 1418 242" stroke="url(#kelp-grad-violet)" stroke-width="1.9"/>
-      <path d="M 1424 465 C 1452 438, 1464 410, 1468 380" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.4"/>
-      <path d="M 1418 355 C 1390 330, 1378 302, 1375 275" stroke="#d8b4fe" stroke-opacity="0.5" stroke-width="1.4"/>
-      <circle cx="1418" cy="242" r="2.5" fill="#e879f9" fill-opacity="0.62"/>
+    <g transform="translate(300, 368)" fill="none" stroke="#99f6e4" stroke-width="0.85">
+      <g class="micro-b">
+        <path d="M 0 -4.5 C 1.8 -1.8, 1.8 1.8, 0 4.5 C -1.8 1.8, -1.8 -1.8, 0 -4.5 Z" fill="#5eead4" fill-opacity="0.16"/>
+      </g>
+    </g>
+    <g transform="translate(1285, 315)" fill="none" stroke="#c084fc" stroke-width="0.85">
+      <g class="micro-a">
+        <path d="M -4.2 0 C -1.6 -1.6, 1.6 -1.6, 4.2 0 C 1.6 1.6, -1.6 1.6, -4.2 0 Z" fill="#c084fc" fill-opacity="0.16"/>
+      </g>
     </g>
   </g>
 
-  <!-- School 1: minimalist neon fish swimming right (upper zone) -->
+  <!-- Marine plants / organic kelp on the left (two-segment sway with blades and pneumatocysts) -->
+  <g filter="url(#glow-subtle)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left main cyan-mint kelp -->
+    <g class="kelp-base-l1">
+      <path d="M 85 865 C 68 740, 108 615, 84 475" fill="none" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
+      <!-- Lower blade right -->
+      <path d="M 94 645 C 118 628, 144 606, 152 572 C 132 586, 108 608, 94 645 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.32" stroke-width="1.0"/>
+      <circle cx="96" cy="642" r="2.4" fill="#5eead4" fill-opacity="0.38"/>
+      <!-- Lower blade left -->
+      <path d="M 88 552 C 58 532, 34 510, 26 476 C 46 492, 70 516, 88 552 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.36" stroke-width="1.0"/>
+      <circle cx="85" cy="548" r="2.3" fill="#5eead4" fill-opacity="0.42"/>
+
+      <!-- Upper canopy segment -->
+      <g class="kelp-top-l1">
+        <path d="M 84 475 C 62 365, 108 260, 88 142" fill="none" stroke="url(#kelp-grad-mint)" stroke-width="1.9"/>
+        <!-- Blade 1 (right) -->
+        <path d="M 80 432 C 114 410, 144 378, 156 340 C 134 358, 104 388, 80 432 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.5" stroke-width="1.15"/>
+        <path d="M 80 432 C 110 398, 134 370, 154 342" fill="none" stroke="#7ae7e5" stroke-opacity="0.35" stroke-width="0.7"/>
+        <circle cx="82" cy="428" r="2.8" fill="#5eead4" fill-opacity="0.55"/>
+        <!-- Blade 2 (left) -->
+        <path d="M 78 338 C 46 318, 22 288, 16 250 C 36 270, 60 298, 78 338 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.54" stroke-width="1.15"/>
+        <path d="M 78 338 C 52 308, 32 282, 18 252" fill="none" stroke="#7ae7e5" stroke-opacity="0.38" stroke-width="0.7"/>
+        <circle cx="77" cy="334" r="2.7" fill="#7ae7e5" fill-opacity="0.58"/>
+        <!-- Blade 3 (right, upper) -->
+        <path d="M 94 248 C 122 226, 146 196, 152 162 C 132 182, 110 212, 94 248 Z" fill="url(#blade-fill-mint)" stroke="#7ae7e5" stroke-opacity="0.6" stroke-width="1.1"/>
+        <path d="M 94 248 C 118 218, 136 192, 150 164" fill="none" stroke="#99f6e4" stroke-opacity="0.4" stroke-width="0.65"/>
+        <circle cx="95" cy="244" r="2.6" fill="#7ae7e5" fill-opacity="0.65"/>
+        <!-- Crown frond -->
+        <path d="M 88 142 C 74 128, 66 112, 68 96 C 80 108, 88 124, 88 142 Z" fill="url(#blade-fill-mint)" stroke="#7ae7e5" stroke-opacity="0.62" stroke-width="1.0"/>
+        <circle cx="88" cy="142" r="2.9" fill="#99f6e4" fill-opacity="0.72"/>
+      </g>
+    </g>
+
+    <!-- Left deeper violet kelp -->
+    <g class="kelp-base-l2">
+      <path d="M 162 885 C 186 755, 142 630, 170 495" fill="none" stroke="url(#kelp-grad-violet)" stroke-width="1.9"/>
+      <path d="M 164 625 C 134 606, 118 584, 112 554 C 130 572, 148 594, 164 625 Z" fill="url(#blade-fill-violet)" stroke="#c084fc" stroke-opacity="0.28" stroke-width="0.95"/>
+      <circle cx="163" cy="622" r="2.1" fill="#c084fc" fill-opacity="0.34"/>
+
+      <g class="kelp-top-l2">
+        <path d="M 170 495 C 194 400, 154 318, 178 222" fill="none" stroke="url(#kelp-grad-violet)" stroke-width="1.7"/>
+        <path d="M 174 446 C 144 426, 124 398, 120 364 C 138 386, 156 412, 174 446 Z" fill="url(#blade-fill-violet)" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.05"/>
+        <circle cx="172" cy="442" r="2.4" fill="#c084fc" fill-opacity="0.5"/>
+        <path d="M 172 346 C 202 324, 222 296, 226 264 C 206 286, 188 314, 172 346 Z" fill="url(#blade-fill-violet)" stroke="#d8b4fe" stroke-opacity="0.48" stroke-width="1.05"/>
+        <circle cx="174" cy="342" r="2.4" fill="#d8b4fe" fill-opacity="0.54"/>
+        <path d="M 178 222 C 166 206, 160 190, 164 174 C 176 188, 182 204, 178 222 Z" fill="url(#blade-fill-violet)" stroke="#e879f9" stroke-opacity="0.54" stroke-width="0.95"/>
+        <circle cx="178" cy="222" r="2.6" fill="#e879f9" fill-opacity="0.62"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Marine plants / organic kelp on the right (two-segment sway with blades and pneumatocysts) -->
+  <g filter="url(#glow-subtle)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Right main cyan-mint kelp -->
+    <g class="kelp-base-r1">
+      <path d="M 1515 865 C 1532 738, 1492 612, 1516 470" fill="none" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
+      <path d="M 1506 638 C 1480 620, 1456 596, 1448 564 C 1468 578, 1492 602, 1506 638 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.32" stroke-width="1.0"/>
+      <circle cx="1504" cy="635" r="2.4" fill="#5eead4" fill-opacity="0.38"/>
+      <path d="M 1512 548 C 1542 528, 1566 504, 1574 472 C 1554 488, 1530 512, 1512 548 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.36" stroke-width="1.0"/>
+      <circle cx="1515" cy="544" r="2.3" fill="#5eead4" fill-opacity="0.42"/>
+
+      <g class="kelp-top-r1">
+        <path d="M 1516 470 C 1538 360, 1492 256, 1512 146" fill="none" stroke="url(#kelp-grad-mint)" stroke-width="1.9"/>
+        <path d="M 1518 424 C 1486 402, 1456 372, 1444 334 C 1466 352, 1494 382, 1518 424 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.5" stroke-width="1.15"/>
+        <path d="M 1518 424 C 1488 392, 1464 364, 1446 336" fill="none" stroke="#7ae7e5" stroke-opacity="0.35" stroke-width="0.7"/>
+        <circle cx="1516" cy="420" r="2.8" fill="#5eead4" fill-opacity="0.55"/>
+        <path d="M 1520 330 C 1552 310, 1576 280, 1582 244 C 1562 264, 1538 292, 1520 330 Z" fill="url(#blade-fill-mint)" stroke="#5eead4" stroke-opacity="0.54" stroke-width="1.15"/>
+        <path d="M 1520 330 C 1546 300, 1566 274, 1580 246" fill="none" stroke="#7ae7e5" stroke-opacity="0.38" stroke-width="0.7"/>
+        <circle cx="1521" cy="326" r="2.7" fill="#7ae7e5" fill-opacity="0.58"/>
+        <path d="M 1506 244 C 1478 222, 1454 192, 1448 158 C 1468 178, 1490 208, 1506 244 Z" fill="url(#blade-fill-mint)" stroke="#7ae7e5" stroke-opacity="0.6" stroke-width="1.1"/>
+        <path d="M 1506 244 C 1482 214, 1464 188, 1450 160" fill="none" stroke="#99f6e4" stroke-opacity="0.4" stroke-width="0.65"/>
+        <circle cx="1505" cy="240" r="2.6" fill="#7ae7e5" fill-opacity="0.65"/>
+        <path d="M 1512 146 C 1526 132, 1534 116, 1532 100 C 1520 112, 1512 128, 1512 146 Z" fill="url(#blade-fill-mint)" stroke="#7ae7e5" stroke-opacity="0.62" stroke-width="1.0"/>
+        <circle cx="1512" cy="146" r="2.9" fill="#99f6e4" fill-opacity="0.72"/>
+      </g>
+    </g>
+
+    <!-- Right deeper violet kelp -->
+    <g class="kelp-base-r2">
+      <path d="M 1432 885 C 1408 755, 1452 630, 1424 495" fill="none" stroke="url(#kelp-grad-violet)" stroke-width="1.9"/>
+      <path d="M 1430 618 C 1458 598, 1476 574, 1482 544 C 1462 562, 1444 586, 1430 618 Z" fill="url(#blade-fill-violet)" stroke="#c084fc" stroke-opacity="0.28" stroke-width="0.95"/>
+      <circle cx="1431" cy="614" r="2.1" fill="#c084fc" fill-opacity="0.34"/>
+
+      <g class="kelp-top-r2">
+        <path d="M 1424 495 C 1402 405, 1442 325, 1418 232" fill="none" stroke="url(#kelp-grad-violet)" stroke-width="1.7"/>
+        <path d="M 1422 452 C 1450 432, 1470 404, 1476 370 C 1456 392, 1438 418, 1422 452 Z" fill="url(#blade-fill-violet)" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.05"/>
+        <circle cx="1424" cy="448" r="2.4" fill="#c084fc" fill-opacity="0.5"/>
+        <path d="M 1420 352 C 1392 330, 1372 302, 1368 270 C 1388 292, 1406 320, 1420 352 Z" fill="url(#blade-fill-violet)" stroke="#d8b4fe" stroke-opacity="0.48" stroke-width="1.05"/>
+        <circle cx="1418" cy="348" r="2.4" fill="#d8b4fe" fill-opacity="0.54"/>
+        <path d="M 1418 232 C 1430 216, 1436 200, 1432 184 C 1420 198, 1414 214, 1418 232 Z" fill="url(#blade-fill-violet)" stroke="#e879f9" stroke-opacity="0.54" stroke-width="0.95"/>
+        <circle cx="1418" cy="232" r="2.6" fill="#e879f9" fill-opacity="0.62"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- School 1: sleek lanternfish swimming right (upper zone, burst-and-glide) -->
   <g class="school-right" filter="url(#glow-subtle)">
-    <g transform="translate(0, 135)">
-      <g class="fish-bob-1">
-        <!-- Fish 1A -->
-        <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#4deeea" stroke-width="1.4" stroke-linejoin="round"/>
-        <circle cx="36" cy="-2" r="1.4" fill="#99f6e4"/>
-        <!-- Fish 1B -->
-        <g transform="translate(-52, 24) scale(0.76)">
-          <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#5eead4" stroke-width="1.5" stroke-linejoin="round"/>
-          <circle cx="36" cy="-2" r="1.4" fill="#99f6e4"/>
+    <g transform="translate(0, 132)">
+      <g class="school-pitch-1">
+        <!-- Fish 1A (leader) -->
+        <g class="fish-bob-a">
+          <g class="tail-wag-r">
+            <path d="M 0 -2 C -6 -5, -14 -12, -19 -13 C -15 -6, -12 -2, -9.5 0 C -12 2, -15 6, -19 13 C -14 12, -6 5, 0 2 Z" fill="url(#fish-fin-cyan)" stroke="#4deeea" stroke-width="1.2" stroke-linejoin="round"/>
+          </g>
+          <!-- Dorsal and ventral fins -->
+          <path d="M 16 -8.5 C 14 -14, 10 -18, 9 -19 C 17 -16, 23 -12, 26 -9" fill="url(#fish-fin-cyan)" stroke="#5eead4" stroke-opacity="0.82" stroke-width="1.05" stroke-linejoin="round"/>
+          <path d="M 8 -5.5 C 6.5 -9, 5 -10.5, 4 -10.5 C 7.5 -9, 10 -7.5, 11.5 -6" fill="none" stroke="#5eead4" stroke-opacity="0.65" stroke-width="0.95" stroke-linecap="round"/>
+          <path d="M 21 8.5 C 18 12, 15 13.5, 13 14 C 17 12.5, 22 10.5, 25 8" fill="url(#fish-fin-cyan)" stroke="#38d9d9" stroke-opacity="0.72" stroke-width="0.95" stroke-linejoin="round"/>
+          <!-- Streamlined body -->
+          <path d="M 0 -2 C 10 -10, 26 -11.5, 40 -7.5 C 46 -5, 50 -2, 52 1 C 49 4.5, 44 7.8, 37 9 C 24 11.2, 10 9, 0 2 Z" fill="url(#fish-fill-cyan)" stroke="#4deeea" stroke-width="1.35" stroke-linejoin="round"/>
+          <!-- Pectoral fin, gill arc, eye, and bioluminescent photophores -->
+          <path d="M 35 2.5 C 29 5, 24 8.5, 22 10 C 26 9, 31 6.5, 35 4" fill="url(#fish-fin-cyan)" stroke="#7ae7e5" stroke-opacity="0.75" stroke-width="0.9" stroke-linecap="round"/>
+          <path d="M 36 -5 C 33 -1, 33 4, 36 6" fill="none" stroke="#7ae7e5" stroke-opacity="0.55" stroke-width="0.9" stroke-linecap="round"/>
+          <circle cx="43.5" cy="-2" r="1.45" fill="#99f6e4"/>
+          <circle cx="13" cy="6.2" r="0.85" fill="#99f6e4" fill-opacity="0.85"/>
+          <circle cx="21" cy="7.5" r="0.9" fill="#5eead4" fill-opacity="0.82"/>
+          <circle cx="29" cy="6.9" r="0.85" fill="#7ae7e5" fill-opacity="0.85"/>
         </g>
-        <!-- Fish 1C -->
-        <g transform="translate(-78, -16) scale(0.62)">
-          <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#7ae7e5" stroke-opacity="0.85" stroke-width="1.6" stroke-linejoin="round"/>
-          <circle cx="36" cy="-2" r="1.5" fill="#99f6e4"/>
+
+        <!-- Fish 1B (trailing lower) -->
+        <g transform="translate(-58, 28) scale(0.78)">
+          <g class="fish-bob-b">
+            <g class="tail-wag-r-slow">
+              <path d="M 0 -2 C -6 -5, -14 -12, -19 -13 C -15 -6, -12 -2, -9.5 0 C -12 2, -15 6, -19 13 C -14 12, -6 5, 0 2 Z" fill="url(#fish-fin-cyan)" stroke="#5eead4" stroke-width="1.3" stroke-linejoin="round"/>
+            </g>
+            <path d="M 16 -8.5 C 14 -14, 10 -18, 9 -19 C 17 -16, 23 -12, 26 -9" fill="url(#fish-fin-cyan)" stroke="#5eead4" stroke-opacity="0.78" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M 21 8.5 C 18 12, 15 13.5, 13 14 C 17 12.5, 22 10.5, 25 8" fill="none" stroke="#38d9d9" stroke-opacity="0.68" stroke-width="1.05" stroke-linejoin="round"/>
+            <path d="M 0 -2 C 10 -10, 26 -11.5, 40 -7.5 C 46 -5, 50 -2, 52 1 C 49 4.5, 44 7.8, 37 9 C 24 11.2, 10 9, 0 2 Z" fill="url(#fish-fill-cyan)" stroke="#5eead4" stroke-width="1.45" stroke-linejoin="round"/>
+            <path d="M 36 -5 C 33 -1, 33 4, 36 6" fill="none" stroke="#7ae7e5" stroke-opacity="0.48" stroke-width="0.95" stroke-linecap="round"/>
+            <circle cx="43.5" cy="-2" r="1.5" fill="#99f6e4"/>
+            <circle cx="15" cy="6.6" r="0.95" fill="#7ae7e5" fill-opacity="0.8"/>
+            <circle cx="25" cy="7.2" r="0.95" fill="#5eead4" fill-opacity="0.78"/>
+          </g>
+        </g>
+
+        <!-- Fish 1C (trailing upper) -->
+        <g transform="translate(-88, -18) scale(0.64)">
+          <g class="fish-bob-c">
+            <g class="tail-wag-r-fast">
+              <path d="M 0 -2 C -6 -5, -14 -12, -19 -13 C -15 -6, -12 -2, -9.5 0 C -12 2, -15 6, -19 13 C -14 12, -6 5, 0 2 Z" fill="url(#fish-fin-cyan)" stroke="#7ae7e5" stroke-opacity="0.86" stroke-width="1.45" stroke-linejoin="round"/>
+            </g>
+            <path d="M 16 -8.5 C 14 -14, 10 -18, 9 -19 C 17 -16, 23 -12, 26 -9" fill="url(#fish-fin-cyan)" stroke="#7ae7e5" stroke-opacity="0.75" stroke-width="1.25" stroke-linejoin="round"/>
+            <path d="M 0 -2 C 10 -10, 26 -11.5, 40 -7.5 C 46 -5, 50 -2, 52 1 C 49 4.5, 44 7.8, 37 9 C 24 11.2, 10 9, 0 2 Z" fill="url(#fish-fill-cyan)" stroke="#7ae7e5" stroke-opacity="0.88" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="43.5" cy="-2" r="1.6" fill="#99f6e4"/>
+          </g>
         </g>
       </g>
     </g>
   </g>
 
-  <!-- School 2: minimalist violet-magenta fish swimming left (middle zone) -->
+  <!-- School 2: taller graceful violet-magenta fish swimming left (middle zone, burst-and-glide) -->
   <g class="school-left" filter="url(#glow-subtle)">
-    <g transform="translate(0, 325)">
-      <g class="fish-bob-2">
-        <!-- Fish 2A -->
-        <path d="M 0 0 C -14 -11, -34 -11, -46 0 C -34 11, -14 11, 0 0 Z M 0 0 L 13 -8 L 9 0 L 13 8 Z" fill="url(#fish-fill-violet)" stroke="#c084fc" stroke-width="1.4" stroke-linejoin="round"/>
-        <circle cx="-35" cy="-2" r="1.3" fill="#f5d0fe"/>
-        <!-- Fish 2B -->
-        <g transform="translate(54, -20) scale(0.72)">
-          <path d="M 0 0 C -14 -11, -34 -11, -46 0 C -34 11, -14 11, 0 0 Z M 0 0 L 13 -8 L 9 0 L 13 8 Z" fill="url(#fish-fill-violet)" stroke="#e879f9" stroke-opacity="0.82" stroke-width="1.5" stroke-linejoin="round"/>
-          <circle cx="-35" cy="-2" r="1.4" fill="#f5d0fe"/>
+    <g transform="translate(0, 316)">
+      <g class="school-pitch-2">
+        <!-- Fish 2A (leader) -->
+        <g class="fish-bob-b">
+          <g class="tail-wag-l">
+            <path d="M 0 -2.4 C 6 -6, 13 -13, 18 -14 C 14 -6, 11 -2, 8.5 0 C 11 2, 14 6, 18 14 C 13 13, 6 6, 0 2.4 Z" fill="url(#fish-fin-violet)" stroke="#c084fc" stroke-width="1.2" stroke-linejoin="round"/>
+          </g>
+          <!-- Swept dorsal and anal fins -->
+          <path d="M -27 -13 C -19 -23, -6 -25, 2 -21 C -4 -16, -9 -11.5, -11 -9" fill="url(#fish-fin-violet)" stroke="#d8b4fe" stroke-opacity="0.82" stroke-width="1.05" stroke-linejoin="round"/>
+          <path d="M -20 12.5 C -12 20.5, -2 22, 4 18.5 C -2 14.5, -6 10.5, -9 8.5" fill="url(#fish-fin-violet)" stroke="#c084fc" stroke-opacity="0.74" stroke-width="1.0" stroke-linejoin="round"/>
+          <!-- Deep-bodied profile -->
+          <path d="M 0 -2.4 C -10 -12.5, -24 -15, -36 -10 C -42 -6.5, -45 -2.2, -46 1 C -44 5, -39 9.5, -31 12 C -19 15.2, -9 11.2, 0 2.4 Z" fill="url(#fish-fill-violet)" stroke="#c084fc" stroke-width="1.35" stroke-linejoin="round"/>
+          <!-- Pectoral fin, gill arc, lateral shimmer, eye -->
+          <path d="M -30 2.5 C -22 5.5, -17 9, -18.5 11 C -23.5 8.5, -28.5 5.5, -30 3.5" fill="url(#fish-fin-violet)" stroke="#e879f9" stroke-opacity="0.72" stroke-width="0.9" stroke-linecap="round"/>
+          <path d="M -32 -6 C -29 -1, -29 4, -32 7" fill="none" stroke="#f0abfc" stroke-opacity="0.52" stroke-width="0.9" stroke-linecap="round"/>
+          <path d="M -27 -1 C -17 -3, -8 -2, -2 -0.5" fill="none" stroke="#d8b4fe" stroke-opacity="0.34" stroke-width="0.75" stroke-linecap="round"/>
+          <circle cx="-37.5" cy="-2" r="1.4" fill="#f5d0fe"/>
+        </g>
+
+        <!-- Fish 2B (upper trailing) -->
+        <g transform="translate(56, -24) scale(0.75)">
+          <g class="fish-bob-a">
+            <g class="tail-wag-l-slow">
+              <path d="M 0 -2.4 C 6 -6, 13 -13, 18 -14 C 14 -6, 11 -2, 8.5 0 C 11 2, 14 6, 18 14 C 13 13, 6 6, 0 2.4 Z" fill="url(#fish-fin-violet)" stroke="#e879f9" stroke-opacity="0.82" stroke-width="1.35" stroke-linejoin="round"/>
+            </g>
+            <path d="M -27 -13 C -19 -23, -6 -25, 2 -21 C -4 -16, -9 -11.5, -11 -9" fill="url(#fish-fin-violet)" stroke="#f0abfc" stroke-opacity="0.76" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M -20 12.5 C -12 20.5, -2 22, 4 18.5 C -2 14.5, -6 10.5, -9 8.5" fill="url(#fish-fin-violet)" stroke="#c084fc" stroke-opacity="0.68" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M 0 -2.4 C -10 -12.5, -24 -15, -36 -10 C -42 -6.5, -45 -2.2, -46 1 C -44 5, -39 9.5, -31 12 C -19 15.2, -9 11.2, 0 2.4 Z" fill="url(#fish-fill-violet)" stroke="#e879f9" stroke-opacity="0.84" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M -32 -6 C -29 -1, -29 4, -32 7" fill="none" stroke="#f0abfc" stroke-opacity="0.46" stroke-width="0.95" stroke-linecap="round"/>
+            <circle cx="-37.5" cy="-2" r="1.45" fill="#f5d0fe"/>
+          </g>
+        </g>
+
+        <!-- Fish 2C (smaller lower trailing) -->
+        <g transform="translate(82, 20) scale(0.6)">
+          <g class="fish-bob-c">
+            <g class="tail-wag-l-mid">
+              <path d="M 0 -2.4 C 6 -6, 13 -13, 18 -14 C 14 -6, 11 -2, 8.5 0 C 11 2, 14 6, 18 14 C 13 13, 6 6, 0 2.4 Z" fill="url(#fish-fin-violet)" stroke="#d8b4fe" stroke-opacity="0.78" stroke-width="1.5" stroke-linejoin="round"/>
+            </g>
+            <path d="M -27 -13 C -19 -23, -6 -25, 2 -21 C -4 -16, -9 -11.5, -11 -9" fill="url(#fish-fin-violet)" stroke="#d8b4fe" stroke-opacity="0.7" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M 0 -2.4 C -10 -12.5, -24 -15, -36 -10 C -42 -6.5, -45 -2.2, -46 1 C -44 5, -39 9.5, -31 12 C -19 15.2, -9 11.2, 0 2.4 Z" fill="url(#fish-fill-violet)" stroke="#c084fc" stroke-opacity="0.78" stroke-width="1.65" stroke-linejoin="round"/>
+            <circle cx="-37.5" cy="-2" r="1.55" fill="#f5d0fe"/>
+          </g>
         </g>
       </g>
     </g>
   </g>
 
-  <!-- Jellyfish 1 (primary, top-left, cyan) -->
+  <!-- Jellyfish 1 (top-left, Aurelia-inspired wider scalloped bell, cyan) -->
   <g class="jelly-1" filter="url(#glow-soft)">
-    <g transform="translate(365, 165)">
+    <g transform="translate(365, 162)">
+      <!-- Trailing outer tentacles (left & right staggered) -->
+      <g class="tentacles-outer-l" fill="none" stroke-linecap="round">
+        <path d="M -54 11 C -64 42, -48 76, -58 112" stroke="#38d9d9" stroke-opacity="0.52" stroke-width="1.15"/>
+        <path d="M -38 14 C -48 54, -30 96, -42 142" stroke="#4deeea" stroke-opacity="0.68" stroke-width="1.3"/>
+        <path d="M -22 12 C -30 46, -16 82, -26 118" stroke="#7ae7e5" stroke-opacity="0.5" stroke-width="1.1"/>
+      </g>
+      <g class="tentacles-outer-r" fill="none" stroke-linecap="round">
+        <path d="M 22 12 C 30 48, 16 88, 26 126" stroke="#7ae7e5" stroke-opacity="0.52" stroke-width="1.1"/>
+        <path d="M 38 14 C 48 52, 32 94, 44 138" stroke="#38d9d9" stroke-opacity="0.66" stroke-width="1.3"/>
+        <path d="M 54 11 C 62 40, 48 74, 56 108" stroke="#5eead4" stroke-opacity="0.48" stroke-width="1.1"/>
+      </g>
+      <!-- Ribbon-like undulating oral arms -->
+      <g class="oral-arms-a" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M -11 10 C -19 36, -3 62, -13 92 C -21 116, -7 140, -14 164 C -6 144, -14 118, -5 92 C 3 66, -11 38, -4 10 Z" fill="url(#jelly-inner-cyan)" stroke="#5eead4" stroke-opacity="0.72" stroke-width="1.15"/>
+        <path d="M 7 10 C 17 38, 1 68, 12 98 C 21 124, 6 148, 14 172 C 6 150, 14 124, 4 98 C -5 70, 9 40, 2 10 Z" fill="url(#jelly-inner-cyan)" stroke="#4deeea" stroke-opacity="0.78" stroke-width="1.2"/>
+      </g>
+      <!-- Scalloped dome bell with subtle inner bioluminescent lobes -->
       <g class="bell-pulse-1">
-        <path d="M -56 12 C -56 -36, 56 -36, 56 12 C 42 4, 24 14, 0 10 C -24 14, -42 4, -56 12 Z" fill="url(#jelly-fill-cyan)" stroke="#4deeea" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M -34 4 C -30 -20, 30 -20, 34 4" fill="none" stroke="#99f6e4" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
-      </g>
-      <g class="tentacle-a" fill="none" stroke-linecap="round">
-        <path d="M -32 10 C -40 48, -22 86, -34 128" stroke="#38d9d9" stroke-opacity="0.72" stroke-width="1.5"/>
-        <path d="M -12 11 C -4 56, -20 102, -8 152" stroke="#5eead4" stroke-opacity="0.82" stroke-width="1.6"/>
-        <path d="M 10 11 C 18 52, 4 98, 16 146" stroke="#38d9d9" stroke-opacity="0.78" stroke-width="1.5"/>
-        <path d="M 30 10 C 38 46, 22 84, 34 122" stroke="#7ae7e5" stroke-opacity="0.65" stroke-width="1.4"/>
+        <path d="M -62 12 C -62 -16, -42 -36, 0 -37 C 42 -36, 62 -16, 62 12 C 56 15, 48 10, 40 14 C 32 17, 24 9, 14 13 C 6 16, -6 16, -14 13 C -24 9, -32 17, -40 14 C -48 10, -56 15, -62 12 Z" fill="url(#jelly-fill-cyan)" stroke="#4deeea" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Inner translucent dome and delicate Aurelia-style petal arcs -->
+        <path d="M -42 5 C -38 -19, -20 -26, 0 -27 C 20 -26, 38 -19, 42 5" fill="url(#jelly-inner-cyan)" stroke="#99f6e4" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M -18 -8 C -15 -18, -5 -18, -3 -8 C -6 -3, -15 -3, -18 -8 Z" fill="#99f6e4" fill-opacity="0.1" stroke="#7ae7e5" stroke-opacity="0.52" stroke-width="1.0"/>
+        <path d="M 3 -8 C 5 -18, 15 -18, 18 -8 C 15 -3, 6 -3, 3 -8 Z" fill="#99f6e4" fill-opacity="0.1" stroke="#7ae7e5" stroke-opacity="0.52" stroke-width="1.0"/>
+        <path d="M -10 -12 C -8 -20, 8 -20, 10 -12" fill="none" stroke="#99f6e4" stroke-opacity="0.34" stroke-width="0.9" stroke-linecap="round"/>
       </g>
     </g>
   </g>
 
-  <!-- Jellyfish 2 (top-right, soft violet/magenta) -->
+  <!-- Jellyfish 2 (top-right, taller Chrysaora-inspired bell with ribs, violet/magenta) -->
   <g class="jelly-2" filter="url(#glow-soft)">
-    <g transform="translate(1195, 145) scale(0.9)">
-      <g class="bell-pulse-2">
-        <path d="M -52 10 C -52 -34, 52 -34, 52 10 C 38 3, 20 13, 0 9 C -20 13, -38 3, -52 10 Z" fill="url(#jelly-fill-violet)" stroke="#c084fc" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M -30 3 C -26 -18, 26 -18, 30 3" fill="none" stroke="#f0abfc" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+    <g transform="translate(1192, 146) scale(0.92)">
+      <g class="tentacles-outer-l" fill="none" stroke-linecap="round">
+        <path d="M -40 12 C -50 50, -34 90, -45 132" stroke="#c084fc" stroke-opacity="0.55" stroke-width="1.2"/>
+        <path d="M -22 14 C -30 56, -16 102, -26 148" stroke="#d8b4fe" stroke-opacity="0.62" stroke-width="1.25"/>
       </g>
-      <g class="tentacle-b" fill="none" stroke-linecap="round">
-        <path d="M -28 9 C -36 44, -20 82, -30 118" stroke="#c084fc" stroke-opacity="0.7" stroke-width="1.5"/>
-        <path d="M -9 10 C -2 52, -18 96, -6 142" stroke="#e879f9" stroke-opacity="0.75" stroke-width="1.6"/>
-        <path d="M 11 10 C 19 48, 5 92, 16 134" stroke="#c084fc" stroke-opacity="0.72" stroke-width="1.5"/>
-        <path d="M 28 9 C 35 42, 22 76, 32 112" stroke="#d8b4fe" stroke-opacity="0.62" stroke-width="1.4"/>
+      <g class="tentacles-outer-r" fill="none" stroke-linecap="round">
+        <path d="M 0 15 C 8 54, -8 98, 2 142" stroke="#e879f9" stroke-opacity="0.5" stroke-width="1.1"/>
+        <path d="M 22 14 C 30 56, 16 98, 27 144" stroke="#c084fc" stroke-opacity="0.62" stroke-width="1.25"/>
+        <path d="M 40 12 C 49 48, 34 86, 44 128" stroke="#d8b4fe" stroke-opacity="0.52" stroke-width="1.2"/>
+      </g>
+      <!-- Longer ribbon-like oral arms -->
+      <g class="oral-arms-b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M -10 12 C -20 42, -2 78, -14 114 C -24 144, -8 172, -16 196 C -6 174, -14 146, -4 114 C 6 80, -10 44, -3 12 Z" fill="url(#jelly-inner-violet)" stroke="#e879f9" stroke-opacity="0.7" stroke-width="1.15"/>
+        <path d="M 6 12 C 16 44, 0 80, 12 116 C 22 146, 8 174, 15 194 C 6 172, 13 144, 4 114 C -6 78, 9 44, 1 12 Z" fill="url(#jelly-inner-violet)" stroke="#c084fc" stroke-opacity="0.74" stroke-width="1.2"/>
+      </g>
+      <!-- Taller domed bell with subtle vertical bioluminescent ribs -->
+      <g class="bell-pulse-2">
+        <path d="M -46 13 C -48 -24, -28 -47, 0 -48 C 28 -47, 48 -24, 46 13 C 40 16, 33 10, 26 14 C 19 17, 12 11, 0 14 C -12 11, -19 17, -26 14 C -33 10, -40 16, -46 13 Z" fill="url(#jelly-fill-violet)" stroke="#c084fc" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M -30 8 C -30 -18, -17 -35, 0 -36 C 17 -35, 30 -18, 30 8" fill="url(#jelly-inner-violet)" stroke="#f0abfc" stroke-opacity="0.38" stroke-width="1.05" stroke-linecap="round"/>
+        <!-- Delicate radial ribs -->
+        <path d="M 0 -47 C -1 -28, -1 -8, 0 13" fill="none" stroke="#f0abfc" stroke-opacity="0.32" stroke-width="0.95"/>
+        <path d="M -17 -41 C -21 -22, -23 -4, -24 12" fill="none" stroke="#d8b4fe" stroke-opacity="0.3" stroke-width="0.9"/>
+        <path d="M 17 -41 C 21 -22, 23 -4, 24 12" fill="none" stroke="#d8b4fe" stroke-opacity="0.3" stroke-width="0.9"/>
       </g>
     </g>
   </g>
 
-  <!-- Jellyfish 3 (smaller, deeper toward center-right, mint) -->
+  <!-- Jellyfish 3 (center-right, smaller slender deep-sea medusa, sea-mint) -->
   <g class="jelly-3" filter="url(#glow-subtle)">
-    <g transform="translate(910, 210) scale(0.62)" opacity="0.8">
-      <g class="bell-pulse-3">
-        <path d="M -48 10 C -48 -32, 48 -32, 48 10 C 34 3, 18 12, 0 8 C -18 12, -34 3, -48 10 Z" fill="url(#jelly-fill-mint)" stroke="#5eead4" stroke-width="2.1" stroke-linejoin="round"/>
+    <g transform="translate(906, 206) scale(0.64)" opacity="0.82">
+      <g class="tentacles-outer-l" fill="none" stroke-linecap="round">
+        <path d="M -34 11 C -42 46, -28 80, -37 116" stroke="#5eead4" stroke-opacity="0.58" stroke-width="1.45"/>
+        <path d="M -12 13 C -20 50, -6 88, -14 130" stroke="#7ae7e5" stroke-opacity="0.68" stroke-width="1.5"/>
       </g>
-      <g class="tentacle-a" fill="none" stroke-linecap="round">
-        <path d="M -24 9 C -30 42, -16 74, -24 106" stroke="#5eead4" stroke-opacity="0.65" stroke-width="1.6"/>
-        <path d="M 0 10 C 8 46, -8 82, 2 122" stroke="#7ae7e5" stroke-opacity="0.75" stroke-width="1.7"/>
-        <path d="M 24 9 C 30 40, 18 72, 26 102" stroke="#5eead4" stroke-opacity="0.62" stroke-width="1.6"/>
+      <g class="tentacles-outer-r" fill="none" stroke-linecap="round">
+        <path d="M 12 13 C 20 50, 6 88, 15 128" stroke="#7ae7e5" stroke-opacity="0.66" stroke-width="1.5"/>
+        <path d="M 34 11 C 42 44, 28 78, 37 112" stroke="#5eead4" stroke-opacity="0.55" stroke-width="1.45"/>
+      </g>
+      <g class="oral-arms-a" fill="none" stroke-linecap="round">
+        <path d="M 0 11 C 6 42, -7 76, 2 114" stroke="#99f6e4" stroke-opacity="0.7" stroke-width="1.8"/>
+      </g>
+      <g class="bell-pulse-3">
+        <path d="M -42 12 C -43 -22, -25 -40, 0 -41 C 25 -40, 43 -22, 42 12 C 34 14, 26 9, 18 12 C 10 15, -10 15, -18 12 C -26 9, -34 14, -42 12 Z" fill="url(#jelly-fill-mint)" stroke="#5eead4" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M -26 6 C -25 -15, -14 -28, 0 -29 C 14 -28, 25 -15, 26 6" fill="none" stroke="#99f6e4" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round"/>
       </g>
     </g>
   </g>

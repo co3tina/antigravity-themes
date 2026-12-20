@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <!-- Calm, dimmed deep-sea backdrop for the chat view -->
+    <!-- Calm, dimmed deep-sea backdrop keeping the reading center uncluttered -->
     <linearGradient id="chat-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#061420"/>
       <stop offset="50%" stop-color="#07111a"/>
@@ -17,6 +17,16 @@
       <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </radialGradient>
 
+    <linearGradient id="chat-fish-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.11"/>
+    </linearGradient>
+
+    <linearGradient id="chat-fish-violet" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.10"/>
+    </linearGradient>
+
     <filter id="chat-glow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="2" result="blur"/>
       <feMerge>
@@ -27,31 +37,73 @@
   </defs>
 
   <style>
-    .distant-fish-1 { animation: driftRight 45s linear infinite; }
-    .distant-fish-2 { animation: driftLeft 42s linear -18s infinite; }
-    .dot-a { animation: dotPulse 12s ease-in-out infinite; }
-    .dot-b { animation: dotPulse 15s ease-in-out -5s infinite; }
-    .dot-c { animation: dotPulse 10s ease-in-out -8s infinite; }
+    /* Calm, softened burst-and-glide drift for distant silhouettes */
+    .distant-fish-1 { animation: chatBurstRight 47s linear infinite; }
+    .distant-fish-2 { animation: chatBurstLeft 53s linear -21s infinite; }
 
-    @keyframes driftRight {
-      0% { transform: translateX(-160px); opacity: 0; }
-      10% { opacity: 0.42; }
-      90% { opacity: 0.42; }
-      100% { transform: translateX(1760px); opacity: 0; }
+    .chat-tail-r { transform-box: fill-box; transform-origin: 100% 50%; animation: chatTailR 2.6s ease-in-out infinite; }
+    .chat-tail-r-alt { transform-box: fill-box; transform-origin: 100% 50%; animation: chatTailR 3.1s ease-in-out -1.0s infinite; }
+    .chat-tail-l { transform-box: fill-box; transform-origin: 0% 50%; animation: chatTailL 2.9s ease-in-out infinite; }
+
+    /* Edge-biased plankton: gentle twinkle + subtle drift */
+    .dot-a { animation: dotPulse 13s ease-in-out infinite, dotDriftA 29s ease-in-out infinite; }
+    .dot-b { animation: dotPulse 17s ease-in-out -5s infinite, dotDriftB 31s ease-in-out -6s infinite; }
+    .dot-c { animation: dotPulse 11s ease-in-out -8s infinite, dotDriftA 23s ease-in-out -10s infinite; }
+    .chat-micro { transform-box: fill-box; transform-origin: 50% 50%; animation: dotPulse 19s ease-in-out -4s infinite, dotDriftB 37s ease-in-out infinite; }
+
+    @keyframes chatBurstRight {
+      0% { transform: translateX(-180px); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
+      8% { opacity: 0.4; }
+      18% { transform: translateX(220px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      38% { transform: translateX(460px); animation-timing-function: cubic-bezier(0.36, 0, 0.24, 1); }
+      49% { transform: translateX(820px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      68% { transform: translateX(1060px); animation-timing-function: cubic-bezier(0.36, 0, 0.24, 1); }
+      80% { transform: translateX(1420px); animation-timing-function: ease-out; }
+      90% { opacity: 0.38; }
+      100% { transform: translateX(1780px); opacity: 0; }
     }
-    @keyframes driftLeft {
-      0% { transform: translateX(1760px); opacity: 0; }
-      10% { opacity: 0.36; }
-      90% { opacity: 0.36; }
-      100% { transform: translateX(-160px); opacity: 0; }
+    @keyframes chatBurstLeft {
+      0% { transform: translateX(1780px); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
+      9% { opacity: 0.36; }
+      21% { transform: translateX(1340px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      41% { transform: translateX(1080px); animation-timing-function: cubic-bezier(0.36, 0, 0.24, 1); }
+      52% { transform: translateX(720px); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
+      72% { transform: translateX(460px); animation-timing-function: cubic-bezier(0.36, 0, 0.24, 1); }
+      84% { transform: translateX(140px); animation-timing-function: ease-out; }
+      91% { opacity: 0.34; }
+      100% { transform: translateX(-180px); opacity: 0; }
     }
+
+    @keyframes chatTailR {
+      0%, 100% { transform: scaleX(1.0) skewY(0deg); }
+      25% { transform: scaleX(0.82) skewY(3.2deg); }
+      50% { transform: scaleX(0.97) skewY(0deg); }
+      75% { transform: scaleX(0.83) skewY(-3.2deg); }
+    }
+    @keyframes chatTailL {
+      0%, 100% { transform: scaleX(1.0) skewY(0deg); }
+      25% { transform: scaleX(0.82) skewY(-3.2deg); }
+      50% { transform: scaleX(0.97) skewY(0deg); }
+      75% { transform: scaleX(0.83) skewY(3.2deg); }
+    }
+
     @keyframes dotPulse {
-      0%, 100% { opacity: 0.1; }
-      50% { opacity: 0.38; }
+      0%, 100% { opacity: 0.10; }
+      50% { opacity: 0.36; }
+    }
+    @keyframes dotDriftA {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(6px, -11px); }
+    }
+    @keyframes dotDriftB {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-6px, -10px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .distant-fish-1, .distant-fish-2, .dot-a, .dot-b, .dot-c {
+      .distant-fish-1, .distant-fish-2,
+      .chat-tail-r, .chat-tail-r-alt, .chat-tail-l,
+      .dot-a, .dot-b, .dot-c, .chat-micro {
         animation: none !important;
       }
       .distant-fish-1 { transform: translateX(220px); opacity: 0.28; }
@@ -63,33 +115,68 @@
   <rect width="1600" height="1000" fill="url(#ambient-left)"/>
   <rect width="1600" height="1000" fill="url(#ambient-right)"/>
 
-  <!-- Subtle plankton scattered mainly near the edges -->
+  <!-- Subtle edge-biased plankton and sparse micro-forms -->
   <g filter="url(#chat-glow)">
-    <circle class="dot-a" cx="120" cy="180" r="1.8" fill="#5eead4"/>
-    <circle class="dot-b" cx="240" cy="420" r="1.4" fill="#c084fc"/>
-    <circle class="dot-c" cx="165" cy="760" r="1.7" fill="#7ae7e5"/>
-    <circle class="dot-a" cx="1460" cy="210" r="1.7" fill="#c084fc"/>
-    <circle class="dot-b" cx="1370" cy="540" r="1.5" fill="#5eead4"/>
-    <circle class="dot-c" cx="1495" cy="810" r="1.8" fill="#7ae7e5"/>
-    <circle class="dot-b" cx="410" cy="110" r="1.3" fill="#7ae7e5"/>
-    <circle class="dot-a" cx="1180" cy="135" r="1.4" fill="#e879f9"/>
-    <circle class="dot-c" cx="380" cy="895" r="1.3" fill="#5eead4"/>
-    <circle class="dot-b" cx="1215" cy="870" r="1.4" fill="#c084fc"/>
-  </g>
+    <circle class="dot-a" cx="120" cy="180" r="1.7" fill="#5eead4"/>
+    <circle class="dot-b" cx="240" cy="420" r="1.3" fill="#c084fc"/>
+    <circle class="dot-c" cx="165" cy="760" r="1.6" fill="#7ae7e5"/>
+    <circle class="dot-a" cx="1460" cy="210" r="1.6" fill="#c084fc"/>
+    <circle class="dot-b" cx="1370" cy="540" r="1.4" fill="#5eead4"/>
+    <circle class="dot-c" cx="1495" cy="810" r="1.7" fill="#7ae7e5"/>
+    <circle class="dot-b" cx="410" cy="110" r="1.2" fill="#7ae7e5"/>
+    <circle class="dot-a" cx="1180" cy="135" r="1.3" fill="#e879f9"/>
+    <circle class="dot-c" cx="380" cy="895" r="1.2" fill="#5eead4"/>
+    <circle class="dot-b" cx="1215" cy="870" r="1.3" fill="#c084fc"/>
 
-  <!-- Two distant, very subtle fish silhouettes (upper and lower bands) -->
-  <g class="distant-fish-1" filter="url(#chat-glow)">
-    <g transform="translate(0, 125) scale(0.75)">
-      <path d="M 0 0 C 14 -10, 32 -10, 44 0 C 32 10, 14 10, 0 0 Z M 0 0 L -12 -7 L -8 0 L -12 7 Z" fill="#38d9d9" fill-opacity="0.06" stroke="#4deeea" stroke-width="1.3" stroke-linejoin="round"/>
-      <g transform="translate(-48, 18) scale(0.68)">
-        <path d="M 0 0 C 14 -10, 32 -10, 44 0 C 32 10, 14 10, 0 0 Z M 0 0 L -12 -7 L -8 0 L -12 7 Z" fill="#38d9d9" fill-opacity="0.05" stroke="#5eead4" stroke-width="1.3" stroke-linejoin="round"/>
+    <!-- Minimal organic micro-forms tucked near outer edges -->
+    <g transform="translate(92, 560)" fill="none" stroke="#5eead4" stroke-width="0.8">
+      <g class="chat-micro">
+        <path d="M 0 -4 C 0.7 -1, 1 -0.7, 4 0 C 1 0.7, 0.7 1, 0 4 C -0.7 1, -1 0.7, -4 0 C -1 -0.7, -0.7 -1, 0 -4 Z" fill="#5eead4" fill-opacity="0.14"/>
+      </g>
+    </g>
+    <g transform="translate(1505, 380)" fill="none" stroke="#d8b4fe" stroke-width="0.8">
+      <g class="chat-micro">
+        <path d="M -4 0 C -1.5 -1.5, 1.5 -1.5, 4 0 C 1.5 1.5, -1.5 1.5, -4 0 Z" fill="#c084fc" fill-opacity="0.14"/>
+      </g>
+    </g>
+    <g transform="translate(1415, 865)" fill="none" stroke="#7ae7e5" stroke-width="0.8">
+      <g class="chat-micro">
+        <path d="M 0 -3.8 C 1.4 -1.4, 1.4 1.4, 0 3.8 C -1.4 1.4, -1.4 -1.4, 0 -3.8 Z" fill="#7ae7e5" fill-opacity="0.12"/>
       </g>
     </g>
   </g>
 
+  <!-- Distant sleek fish pair (upper band, swimming right) -->
+  <g class="distant-fish-1" filter="url(#chat-glow)">
+    <g transform="translate(0, 122) scale(0.76)">
+      <!-- Leader -->
+      <g class="chat-tail-r">
+        <path d="M 0 -2 C -6 -5, -14 -12, -19 -13 C -15 -6, -12 -2, -9.5 0 C -12 2, -15 6, -19 13 C -14 12, -6 5, 0 2 Z" fill="#38d9d9" fill-opacity="0.04" stroke="#4deeea" stroke-width="1.2" stroke-linejoin="round"/>
+      </g>
+      <path d="M 16 -8.5 C 14 -14, 10 -18, 9 -19 C 17 -16, 23 -12, 26 -9" fill="none" stroke="#5eead4" stroke-opacity="0.72" stroke-width="1.05" stroke-linejoin="round"/>
+      <path d="M 0 -2 C 10 -10, 26 -11.5, 40 -7.5 C 46 -5, 50 -2, 52 1 C 49 4.5, 44 7.8, 37 9 C 24 11.2, 10 9, 0 2 Z" fill="url(#chat-fish-cyan)" stroke="#4deeea" stroke-width="1.25" stroke-linejoin="round"/>
+      <circle cx="43" cy="-2" r="1.2" fill="#99f6e4" fill-opacity="0.7"/>
+      <!-- Trailing fish -->
+      <g transform="translate(-56, 22) scale(0.72)">
+        <g class="chat-tail-r-alt">
+          <path d="M 0 -2 C -6 -5, -14 -12, -19 -13 C -15 -6, -12 -2, -9.5 0 C -12 2, -15 6, -19 13 C -14 12, -6 5, 0 2 Z" fill="#38d9d9" fill-opacity="0.03" stroke="#5eead4" stroke-width="1.3" stroke-linejoin="round"/>
+        </g>
+        <path d="M 16 -8.5 C 14 -14, 10 -18, 9 -19 C 17 -16, 23 -12, 26 -9" fill="none" stroke="#5eead4" stroke-opacity="0.65" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M 0 -2 C 10 -10, 26 -11.5, 40 -7.5 C 46 -5, 50 -2, 52 1 C 49 4.5, 44 7.8, 37 9 C 24 11.2, 10 9, 0 2 Z" fill="url(#chat-fish-cyan)" stroke="#5eead4" stroke-width="1.35" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Distant graceful fish (lower band, swimming left) -->
   <g class="distant-fish-2" filter="url(#chat-glow)">
-    <g transform="translate(0, 845) scale(0.7)">
-      <path d="M 0 0 C -14 -10, -32 -10, -44 0 C -32 10, -14 10, 0 0 Z M 0 0 L 12 -7 L 8 0 L 12 7 Z" fill="#c084fc" fill-opacity="0.06" stroke="#c084fc" stroke-width="1.3" stroke-linejoin="round"/>
+    <g transform="translate(0, 848) scale(0.72)">
+      <g class="chat-tail-l">
+        <path d="M 0 -2.4 C 6 -6, 13 -13, 18 -14 C 14 -6, 11 -2, 8.5 0 C 11 2, 14 6, 18 14 C 13 13, 6 6, 0 2.4 Z" fill="#c084fc" fill-opacity="0.04" stroke="#c084fc" stroke-width="1.25" stroke-linejoin="round"/>
+      </g>
+      <path d="M -27 -13 C -19 -23, -6 -25, 2 -21 C -4 -16, -9 -11.5, -11 -9" fill="none" stroke="#d8b4fe" stroke-opacity="0.68" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M -20 12.5 C -12 20.5, -2 22, 4 18.5 C -2 14.5, -6 10.5, -9 8.5" fill="none" stroke="#c084fc" stroke-opacity="0.6" stroke-width="1.05" stroke-linejoin="round"/>
+      <path d="M 0 -2.4 C -10 -12.5, -24 -15, -36 -10 C -42 -6.5, -45 -2.2, -46 1 C -44 5, -39 9.5, -31 12 C -19 15.2, -9 11.2, 0 2.4 Z" fill="url(#chat-fish-violet)" stroke="#c084fc" stroke-width="1.35" stroke-linejoin="round"/>
+      <circle cx="-37.5" cy="-2" r="1.2" fill="#f5d0fe" fill-opacity="0.65"/>
     </g>
   </g>
 </svg>
