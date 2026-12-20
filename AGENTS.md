@@ -7,7 +7,7 @@ This file is the single source of truth for AI coding agents working in this rep
 ## 1. Language Policy (Mandatory)
 
 - **User communication:** Always respond to the user **in the user's own language** (e.g., Polish, German, Spanish, English — match the language they write in) unless they explicitly request a different language.
-- **Repository content:** Keep **100% of repository content in clear, idiomatic English** — documentation, `README.md`, `plugin.json`, theme labels/comments, SVG XML comments, scripts, commit messages, pull requests, and issue templates.
+- **Repository content:** Keep **100% of repository content in clear, idiomatic English** — documentation, `README.md`, `plugin.json`, theme labels/comments, SVG XML comments, scripts, commit messages, pull requests, and issue templates. *(Exception: strictly private scratchpad notes such as `TASKS.md` kept exclusively on `local/*` branches — never pushed to any remote or merged into `main`/`develop` — may be written in the user's preferred language.)*
 
 ---
 
@@ -51,7 +51,7 @@ When asked to improve, polish, fix, or expand a theme in `themes/<slug>/`:
 1. **Inspect first:** Read `themes/<slug>/plugin.json`, `themes/<slug>/themes/*.json`, any `assets/*`, and `docs/themes/<slug>.md`.
 2. **Audit contrast & legibility:** Verify WCAG 2.1 AA (`>= 4.5:1` for `foreground` on `background`/`card` and `primaryForeground` on `primary`; `>= 3.0:1` for `codeForeground`, `link`, `success`, `warning`, `error`, `syntax.comment`). Also check eye comfort (avoid harsh pure `#00ffff` / `#ff00ff` unless explicitly requested) and ensure Strong Contrast mode remains harmonious.
 3. **Audit wallpapers (if present):**
-   - `home`: key focal artwork should sit in the upper region respecting Antigravity's vertical fade mask (`100%` at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`).
+   - `home`: key focal artwork should sit in the upper region respecting Antigravity's vertical fade mask (`100%` at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`), and keep at least one focal/ambient anchor inside the central horizontal safe-zone for portrait/mobile `object-cover` crops.
    - `chat`: keep the center calm and low-contrast — assistant prose renders directly over the wallpaper with no opaque bubble.
    - `chatColumn`: anchor left/right decorative elements with nested `<svg>` elements so shapes never distort horizontally when panes resize.
    - Check animation smoothness (calm loops, low GPU cost, mandatory `@media (prefers-reduced-motion: reduce)`) and SVG byte size.

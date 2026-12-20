@@ -41,6 +41,8 @@ Do **not** add custom top-level fields — Antigravity silently discards them an
 
 ### Theme Schema (`themes/<id>.json`, JSONC)
 
+> **Declarative-only limitation:** Antigravity theme plugins only support color `seeds`, Prism `syntax` overrides, and `wallpapers`. They cannot inject custom UI CSS (such as link `:hover` glows, transitions, text shadows, or custom text animations) into the Antigravity app UI.
+
 ```jsonc
 {
   "id": "my-theme",
@@ -124,6 +126,8 @@ Plugins declaring any of these labels for the matching mode are silently ignored
   - *Design tip:* Place key visual subjects in the upper 55% of the `viewBox`.
 - **`wallpapers.chat`:** covers the full conversation pane (`object-cover`, centered). Aspect ratio swings widely from ultra-wide landscape to narrow portrait when sidebars/panels open, so keep focal objects subtle and away from hard edges. Assistant prose, thinking rows, and tool rows sit directly over the wallpaper with **no opaque bubble**; fenced code blocks use translucent `bg-muted` (~4% tint). Keep the center dark/calm (or bright/calm in light mode).
 - **`wallpapers.chatColumn`:** layered above `chat`, anchored to the reading column (`3rem` wider than text on each side). SVGs render with `object-fill`, so use **nested `<svg>` anchors pinned to the left and right edges** to prevent horizontal stretching of decorative motifs.
+- **Mobile & narrow-viewport safe-zone:** Because `home` and `chat` render with `object-cover` centered, portrait/mobile screens (`9:16`) crop far left and right edges (on a `1600×900` canvas, roughly only the central third `x ≈ 550–1050` remains visible). Keep at least one focal subject or ambient anchor inside this central safe-zone so mobile views still look intentional, and consider `@media` rules in `chatColumn` SVGs so outer margin motifs stay subtle or scale gracefully on very narrow panes.
+- **SVG `transform` attribute vs. CSS `transform` animation:** Never place an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` element — CSS `transform` overrides the SVG attribute and snaps elements to `(0, 0)`. Instead, wrap a static positioning `<g transform="...">` around an inner animated `<g class="...">`.
 - **Strong contrast mode:** adds a `55% background` veil over the chat wallpaper stack.
 
 ---
