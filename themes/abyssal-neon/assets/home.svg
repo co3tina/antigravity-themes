@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <!-- Tło głębinowe -->
+    <!-- Deep-sea background -->
     <linearGradient id="bg-ocean" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#061624"/>
       <stop offset="45%" stop-color="#07121c"/>
@@ -17,7 +17,7 @@
       <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Delikatne wypełnienia bioluminescencyjne -->
+    <!-- Subtle bioluminescent fills -->
     <linearGradient id="jelly-fill-cyan" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#4deeea" stop-opacity="0.22"/>
       <stop offset="65%" stop-color="#38d9d9" stop-opacity="0.07"/>
@@ -57,7 +57,7 @@
       <stop offset="100%" stop-color="#e879f9" stop-opacity="0.62"/>
     </linearGradient>
 
-    <!-- Miękkie filtry neonowej poświaty (bez oślepiania) -->
+    <!-- Soft neon glow filters (non-glaring) -->
     <filter id="glow-soft" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="2.6" result="blur"/>
       <feMerge>
@@ -161,12 +161,12 @@
     }
   </style>
 
-  <!-- Głębinowe tło i delikatne poświaty -->
+  <!-- Deep-sea backdrop and subtle ambient glows -->
   <rect width="1600" height="900" fill="url(#bg-ocean)"/>
   <rect width="1600" height="900" fill="url(#top-aura-cyan)"/>
   <rect width="1600" height="900" fill="url(#top-aura-violet)"/>
 
-  <!-- Bioluminescencyjny plankton -->
+  <!-- Bioluminescent plankton -->
   <g filter="url(#glow-subtle)">
     <circle class="p1" cx="290" cy="88" r="2.1" fill="#7ae7e5"/>
     <circle class="p2" cx="465" cy="172" r="1.6" fill="#c084fc"/>
@@ -182,7 +182,7 @@
     <circle class="p3" cx="215" cy="240" r="1.8" fill="#e879f9"/>
   </g>
 
-  <!-- Rośliny morskie / wodorosty po lewej stronie -->
+  <!-- Marine plants / kelp on the left -->
   <g filter="url(#glow-subtle)" fill="none" stroke-linecap="round">
     <g class="kelp-left-1">
       <path d="M 85 860 C 62 720, 118 610, 82 470 C 56 360, 112 250, 88 145" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
@@ -201,7 +201,7 @@
     </g>
   </g>
 
-  <!-- Rośliny morskie / wodorosty po prawej stronie -->
+  <!-- Marine plants / kelp on the right -->
   <g filter="url(#glow-subtle)" fill="none" stroke-linecap="round">
     <g class="kelp-right-1">
       <path d="M 1515 860 C 1540 715, 1482 605, 1518 460 C 1542 355, 1492 250, 1512 150" stroke="url(#kelp-grad-mint)" stroke-width="2.2"/>
@@ -220,19 +220,19 @@
     </g>
   </g>
 
-  <!-- Ławica 1: proste neonowe rybki płynące w prawo (górna strefa) -->
+  <!-- School 1: minimalist neon fish swimming right (upper zone) -->
   <g class="school-right" filter="url(#glow-subtle)">
     <g transform="translate(0, 135)">
       <g class="fish-bob-1">
-        <!-- Rybka 1A -->
+        <!-- Fish 1A -->
         <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#4deeea" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="36" cy="-2" r="1.4" fill="#99f6e4"/>
-        <!-- Rybka 1B -->
+        <!-- Fish 1B -->
         <g transform="translate(-52, 24) scale(0.76)">
           <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#5eead4" stroke-width="1.5" stroke-linejoin="round"/>
           <circle cx="36" cy="-2" r="1.4" fill="#99f6e4"/>
         </g>
-        <!-- Rybka 1C -->
+        <!-- Fish 1C -->
         <g transform="translate(-78, -16) scale(0.62)">
           <path d="M 0 0 C 14 -12, 34 -12, 48 0 C 34 12, 14 12, 0 0 Z M 0 0 L -14 -9 L -10 0 L -14 9 Z" fill="url(#fish-fill-cyan)" stroke="#7ae7e5" stroke-opacity="0.85" stroke-width="1.6" stroke-linejoin="round"/>
           <circle cx="36" cy="-2" r="1.5" fill="#99f6e4"/>
@@ -241,14 +241,14 @@
     </g>
   </g>
 
-  <!-- Ławica 2: proste rybki fioletowo-różowe płynące w lewo (środkowa strefa) -->
+  <!-- School 2: minimalist violet-magenta fish swimming left (middle zone) -->
   <g class="school-left" filter="url(#glow-subtle)">
     <g transform="translate(0, 325)">
       <g class="fish-bob-2">
-        <!-- Rybka 2A -->
+        <!-- Fish 2A -->
         <path d="M 0 0 C -14 -11, -34 -11, -46 0 C -34 11, -14 11, 0 0 Z M 0 0 L 13 -8 L 9 0 L 13 8 Z" fill="url(#fish-fill-violet)" stroke="#c084fc" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="-35" cy="-2" r="1.3" fill="#f5d0fe"/>
-        <!-- Rybka 2B -->
+        <!-- Fish 2B -->
         <g transform="translate(54, -20) scale(0.72)">
           <path d="M 0 0 C -14 -11, -34 -11, -46 0 C -34 11, -14 11, 0 0 Z M 0 0 L 13 -8 L 9 0 L 13 8 Z" fill="url(#fish-fill-violet)" stroke="#e879f9" stroke-opacity="0.82" stroke-width="1.5" stroke-linejoin="round"/>
           <circle cx="-35" cy="-2" r="1.4" fill="#f5d0fe"/>
@@ -257,7 +257,7 @@
     </g>
   </g>
 
-  <!-- Meduza 1 (główna, lewa-góra, cyjan) -->
+  <!-- Jellyfish 1 (primary, top-left, cyan) -->
   <g class="jelly-1" filter="url(#glow-soft)">
     <g transform="translate(365, 165)">
       <g class="bell-pulse-1">
@@ -273,7 +273,7 @@
     </g>
   </g>
 
-  <!-- Meduza 2 (prawa-góra, miękki fiolet/magenta) -->
+  <!-- Jellyfish 2 (top-right, soft violet/magenta) -->
   <g class="jelly-2" filter="url(#glow-soft)">
     <g transform="translate(1195, 145) scale(0.9)">
       <g class="bell-pulse-2">
@@ -289,7 +289,7 @@
     </g>
   </g>
 
-  <!-- Meduza 3 (mniejsza, w głębi bliżej środka-prawej, mięta) -->
+  <!-- Jellyfish 3 (smaller, deeper toward center-right, mint) -->
   <g class="jelly-3" filter="url(#glow-subtle)">
     <g transform="translate(910, 210) scale(0.62)" opacity="0.8">
       <g class="bell-pulse-3">
