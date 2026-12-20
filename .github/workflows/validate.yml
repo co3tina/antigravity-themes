@@ -1,0 +1,29 @@
+name: Validate Themes & Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate plugins, WCAG AA, SVGs & scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate themes, contrast, SVGs, and docs
+        run: python3 scripts/validate.py
+
+      - name: Verify generated palette previews are up to date
+        run: python3 scripts/generate-previews.py --check
+
+      - name: Check installer shell syntax
+        run: bash -n scripts/install.sh
