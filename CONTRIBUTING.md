@@ -1,0 +1,59 @@
+# Contributing to Antigravity Themes
+
+Thank you for helping grow this collection of Google Antigravity UI themes!
+
+## Language Policy
+
+- **Repository content:** All documentation, code, JSON manifests, SVG comments, commit messages, issues, and pull requests must be written in **English**.
+- **AI agent chats:** When using AI coding agents on this repo, agents should still reply to users in the user's own language (see [AGENTS.md](./AGENTS.md)).
+
+## Adding a New Theme
+
+1. Fork/branch the repository.
+2. Create a standalone plugin directory at `themes/<slug>/` (lowercase kebab-case):
+   - `themes/<slug>/plugin.json` — official manifest fields only (`name`, `displayName`, `version`, `description`, `author`, `homepage`, `repository`).
+   - `themes/<slug>/themes/<id>.json` — valid JSONC (`<= 64 KiB`), non-reserved `label`, WCAG AA contrast.
+   - `themes/<slug>/assets/` — optional `.svg` (`<= 512 KiB`, valid XML, `@media (prefers-reduced-motion: reduce)` if animated) or `.webp`/`.png`/`.jpg` (`<= 4 MiB`). Never place `.gif` wallpapers or preview screenshots inside `themes/<slug>/`.
+3. Generate the palette preview card:
+   ```bash
+   python3 scripts/generate-previews.py
+   ```
+4. Copy `docs/themes/_template.md` to `docs/themes/<slug>.md` and fill in the details.
+5. Add a row for your theme to the **Theme Gallery** table in [README.md](./README.md).
+6. *(Optional)* Capture real screenshots (`home.png`, `chat.png`) and a short animated preview (`preview.gif` or `preview.webp`) into `previews/<slug>/` — see [docs/preview-capture-guide.md](./docs/preview-capture-guide.md).
+
+## Improving an Existing Theme
+
+- Preserve or improve WCAG AA contrast (`>= 4.5:1` for body/primary button text; `>= 3.0:1` for accents and comments).
+- Bump the semantic `version` in `themes/<slug>/plugin.json`.
+- Regenerate `previews/<slug>/palette.svg` and update `docs/themes/<slug>.md`.
+
+## Validation Before Submitting
+
+Run all checks locally:
+
+```bash
+python3 scripts/validate.py
+python3 scripts/generate-previews.py --check
+bash -n scripts/install.sh
+```
+
+If you changed `scripts/install.sh`, test it against a temporary target directory:
+
+```bash
+TMP_DIR=$(mktemp -d)
+./scripts/install.sh --target "$TMP_DIR" --list
+./scripts/install.sh --target "$TMP_DIR" --symlink abyssal-neon
+./scripts/install.sh --target "$TMP_DIR" --uninstall abyssal-neon
+rm -rf "$TMP_DIR"
+```
+
+## Commit Style
+
+We follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+- `feat(theme-slug): add new theme or major feature`
+- `fix(theme-slug): fix contrast, SVG rendering, or manifest issue`
+- `refactor(scope): restructure files without visual/behavioral changes`
+- `docs: update guides, README, or AI agent instructions`
+- `chore(github): update CI workflow or templates`
