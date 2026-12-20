@@ -1,0 +1,62 @@
+{
+  "id": "abyssal-neon",
+  "label": "Abyssal Neon",
+  "mode": "dark",
+  "seeds": {
+    "background": "#07111a",
+    "foreground": "#dbeaf2",
+    "primary": "#38d9d9",
+    "primaryForeground": "#05141a",
+    "codeForeground": "#7ae7e5",
+    "sidebar": "#050c13",
+    "sidebarStrong": "#040a10",
+    "card": "#0d1b28",
+    "cardStrong": "#112334",
+    "homeGlow": "#38d9d922",
+    "border": "#38d9d924",
+    "borderStrong": "#5eead444",
+    "cardBorder": "#38d9d92e",
+    "cardBorderStrong": "#5eead452",
+    "link": "#5eead4",
+    "success": "#5ee8a7",
+    "warning": "#f2c66d",
+    "error": "#f7768e"
+  },
+  "syntax": {
+    "comment": "#6c8ea4",
+    "punctuation": "#7aa2bc",
+    "property": "#93c5fd",
+    "deleted": "#f7768e",
+    "inserted": "#5ee8a7",
+    "tag": "#f7768e",
+    "constant": "#e879f9",
+    "number": "#f2c66d",
+    "string": "#5ee8a7",
+    "attrName": "#a5f3fc",
+    "builtin": "#67e8f9",
+    "operator": "#7dd3fc",
+    "variable": "#dbeaf2",
+    "attrValue": "#5ee8a7",
+    "keyword": "#c084fc",
+    "function": "#38d9d9",
+    "className": "#67e8f9",
+    "regex": "#f2c66d"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    },
+    "chat": {
+      "src": "assets/chat.svg",
+      "rendering": "auto",
+      "opacity": 0.55
+    },
+    "chatColumn": {
+      "src": "assets/chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.72
+    }
+  }
+}

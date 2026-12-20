@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Spokojne, przygaszone tło głębinowe dla okna czatu -->
+    <linearGradient id="chat-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061420"/>
+      <stop offset="50%" stop-color="#07111a"/>
+      <stop offset="100%" stop-color="#050d15"/>
+    </linearGradient>
+
+    <radialGradient id="ambient-left" cx="10%" cy="25%" r="35%">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="ambient-right" cx="90%" cy="72%" r="35%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="chat-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .distant-fish-1 { animation: driftRight 45s linear infinite; }
+    .distant-fish-2 { animation: driftLeft 42s linear -18s infinite; }
+    .dot-a { animation: dotPulse 12s ease-in-out infinite; }
+    .dot-b { animation: dotPulse 15s ease-in-out -5s infinite; }
+    .dot-c { animation: dotPulse 10s ease-in-out -8s infinite; }
+
+    @keyframes driftRight {
+      0% { transform: translateX(-160px); opacity: 0; }
+      10% { opacity: 0.42; }
+      90% { opacity: 0.42; }
+      100% { transform: translateX(1760px); opacity: 0; }
+    }
+    @keyframes driftLeft {
+      0% { transform: translateX(1760px); opacity: 0; }
+      10% { opacity: 0.36; }
+      90% { opacity: 0.36; }
+      100% { transform: translateX(-160px); opacity: 0; }
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 0.1; }
+      50% { opacity: 0.38; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .distant-fish-1, .distant-fish-2, .dot-a, .dot-b, .dot-c {
+        animation: none !important;
+      }
+      .distant-fish-1 { transform: translateX(220px); opacity: 0.28; }
+      .distant-fish-2 { transform: translateX(1320px); opacity: 0.25; }
+    }
+  </style>
+
+  <rect width="1600" height="1000" fill="url(#chat-bg)"/>
+  <rect width="1600" height="1000" fill="url(#ambient-left)"/>
+  <rect width="1600" height="1000" fill="url(#ambient-right)"/>
+
+  <!-- Delikatny plankton rozproszony głównie bliżej obrzeży -->
+  <g filter="url(#chat-glow)">
+    <circle class="dot-a" cx="120" cy="180" r="1.8" fill="#5eead4"/>
+    <circle class="dot-b" cx="240" cy="420" r="1.4" fill="#c084fc"/>
+    <circle class="dot-c" cx="165" cy="760" r="1.7" fill="#7ae7e5"/>
+    <circle class="dot-a" cx="1460" cy="210" r="1.7" fill="#c084fc"/>
+    <circle class="dot-b" cx="1370" cy="540" r="1.5" fill="#5eead4"/>
+    <circle class="dot-c" cx="1495" cy="810" r="1.8" fill="#7ae7e5"/>
+    <circle class="dot-b" cx="410" cy="110" r="1.3" fill="#7ae7e5"/>
+    <circle class="dot-a" cx="1180" cy="135" r="1.4" fill="#e879f9"/>
+    <circle class="dot-c" cx="380" cy="895" r="1.3" fill="#5eead4"/>
+    <circle class="dot-b" cx="1215" cy="870" r="1.4" fill="#c084fc"/>
+  </g>
+
+  <!-- Dwie odległe, bardzo subtelne sylwetki rybek (górny i dolny pas) -->
+  <g class="distant-fish-1" filter="url(#chat-glow)">
+    <g transform="translate(0, 125) scale(0.75)">
+      <path d="M 0 0 C 14 -10, 32 -10, 44 0 C 32 10, 14 10, 0 0 Z M 0 0 L -12 -7 L -8 0 L -12 7 Z" fill="#38d9d9" fill-opacity="0.06" stroke="#4deeea" stroke-width="1.3" stroke-linejoin="round"/>
+      <g transform="translate(-48, 18) scale(0.68)">
+        <path d="M 0 0 C 14 -10, 32 -10, 44 0 C 32 10, 14 10, 0 0 Z M 0 0 L -12 -7 L -8 0 L -12 7 Z" fill="#38d9d9" fill-opacity="0.05" stroke="#5eead4" stroke-width="1.3" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+
+  <g class="distant-fish-2" filter="url(#chat-glow)">
+    <g transform="translate(0, 845) scale(0.7)">
+      <path d="M 0 0 C -14 -10, -32 -10, -44 0 C -32 10, -14 10, 0 0 Z M 0 0 L 12 -7 L 8 0 L 12 7 Z" fill="#c084fc" fill-opacity="0.06" stroke="#c084fc" stroke-width="1.3" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
