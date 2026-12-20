@@ -51,12 +51,12 @@
     "chat": {
       "src": "assets/chat.svg",
       "rendering": "auto",
-      "opacity": 0.58
+      "opacity": 0.68
     },
     "chatColumn": {
       "src": "assets/chat-column.svg",
       "rendering": "auto",
-      "opacity": 0.88
+      "opacity": 0.95
     }
   }
 }

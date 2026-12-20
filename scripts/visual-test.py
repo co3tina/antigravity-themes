@@ -727,9 +727,12 @@ def render_animation_audit(
     label: str,
     mode: str,
     tokens: dict[str, str],
-    home_svg_path: Path,
+    syntax: dict[str, str],
+    surface: str,
+    svg_path: Path,
     opacity: float,
     rendering: str,
+    col_asset: tuple[str, float, str] | None,
     out_dir: Path,
     prefix: str,
     duration_s: float,
@@ -738,11 +741,11 @@ def render_animation_audit(
 ) -> list[str]:
     """Deterministically scrub CSS animations, capture frames in parallel, and build MP4 + filmstrip."""
     warnings: list[str] = []
-    svg_text = home_svg_path.read_text(encoding="utf-8")
+    svg_text = svg_path.read_text(encoding="utf-8")
     if "@keyframes" not in svg_text:
         return warnings
 
-    frames_dir = out_dir / f"{prefix}_anim_frames"
+    frames_dir = out_dir / f"{prefix}_anim_{surface}_frames"
     if frames_dir.exists():
         shutil.rmtree(frames_dir)
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -757,20 +760,34 @@ def render_animation_audit(
         scrubbed = scrub_svg_animation(svg_text, t_s)
         b64 = base64.b64encode(scrubbed.encode("utf-8")).decode("ascii")
         uri = f"data:image/svg+xml;base64,{b64}"
-        doc = make_home_html(
-            label=label,
-            mode=mode,
-            t=tokens,
-            home_asset=(uri, opacity, rendering),
-            mobile=False,
-        )
+        if surface == "chat":
+            doc = make_chat_html(
+                label=label,
+                mode=mode,
+                t=tokens,
+                syn=syntax,
+                chat_asset=(uri, opacity, rendering),
+                col_asset=col_asset,
+                show_sidebar=True,
+                mobile=False,
+            )
+            w, h = 960, 600
+        else:
+            doc = make_home_html(
+                label=label,
+                mode=mode,
+                t=tokens,
+                home_asset=(uri, opacity, rendering),
+                mobile=False,
+            )
+            w, h = 960, 540
         hp = frames_dir / f"frame_{idx:03d}.html"
         op = frames_dir / f"frame_{idx:03d}.png"
         hp.write_text(doc, encoding="utf-8")
-        render_html(browser=browser, html_path=hp, out_png=op, width=960, height=540, virtual_time_ms=200)
+        render_html(browser=browser, html_path=hp, out_png=op, width=w, height=h, virtual_time_ms=200)
         return idx, t_s, op
 
-    print(f"  capturing {num_frames} animation frames over {duration_s:.1f}s ({fps} fps)...")
+    print(f"  capturing {num_frames} '{surface}' animation frames over {duration_s:.1f}s ({fps} fps)...")
     results: list[tuple[int, float, Path]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         futs = [pool.submit(render_one, i) for i in range(num_frames)]
@@ -790,23 +807,23 @@ def render_animation_audit(
 
     mean_diff = statistics.fmean(diffs) if diffs else 0.0
     max_diff = max(diffs) if diffs else 0.0
-    print(f"    Animation motion check: meanFrameDiff={mean_diff:.3f}, maxFrameDiff={max_diff:.3f}")
+    print(f"    Animation motion check ({surface}): meanFrameDiff={mean_diff:.3f}, maxFrameDiff={max_diff:.3f}")
     if max_diff < 0.05:
         warnings.append(
-            f"[{slug}/{theme_id}] Animation appears nearly frozen (maxFrameDiff={max_diff:.3f} < 0.05)"
+            f"[{slug}/{theme_id}] {surface} animation appears nearly frozen (maxFrameDiff={max_diff:.3f} < 0.05)"
         )
 
     # Assemble 4x2 filmstrip PNG using 8 evenly spaced frames
     strip_indices = [round(i * (num_frames - 1) / 7) for i in range(8)]
     strip_entries = [(f"t={results[idx][1]:.2f}s", results[idx][2]) for idx in strip_indices]
-    filmstrip_path = out_dir / f"{prefix}animation-home-filmstrip.png"
+    filmstrip_path = out_dir / f"{prefix}animation-{surface}-filmstrip.png"
     build_filmstrip(strip_entries, filmstrip_path, tokens["background"])
     print(f"  saved {filmstrip_path.name}")
 
     # Encode MP4 via ffmpeg if available
     ffmpeg_bin = shutil.which("ffmpeg")
     if ffmpeg_bin:
-        mp4_path = out_dir / f"{prefix}animation-home.mp4"
+        mp4_path = out_dir / f"{prefix}animation-{surface}.mp4"
         cmd = [
             ffmpeg_bin,
             "-y",
@@ -830,7 +847,7 @@ def render_animation_audit(
         if res.returncode == 0 and mp4_path.is_file():
             print(f"  saved {mp4_path.name} ({mp4_path.stat().st_size} B)")
         else:
-            warnings.append(f"[{slug}/{theme_id}] ffmpeg failed encoding MP4: {res.stderr.strip()}")
+            warnings.append(f"[{slug}/{theme_id}] ffmpeg failed encoding {surface} MP4: {res.stderr.strip()}")
     else:
         warnings.append(f"[{slug}/{theme_id}] ffmpeg not found; skipped MP4 encoding (filmstrip still generated)")
 
@@ -852,6 +869,7 @@ def audit_theme_variant(
     animate: bool,
     anim_duration: float,
     anim_frames: int,
+    anim_surface: str,
     keep_html: bool,
 ) -> list[str]:
     theme = load_jsonc(theme_path)
@@ -1011,28 +1029,35 @@ def audit_theme_variant(
         if mean_diff < 0.02:
             print("    (note: headless --virtual-time-budget may advance CSS animations inside <img> SVGs minimally; use --animate for deterministic scrubbing)")
 
-    home_cfg = wallpapers.get("home") if isinstance(wallpapers.get("home"), dict) else None
-    if animate and home_asset and home_cfg and str(home_cfg.get("src", "")).lower().endswith(".svg"):
-        home_svg_path = (plugin_dir / home_cfg["src"]).resolve()
-        if home_svg_path.is_file() and home_svg_path.is_relative_to(plugin_dir.resolve()):
-            warnings.extend(
-                render_animation_audit(
-                    browser=browser,
-                    slug=slug,
-                    theme_id=theme_id,
-                    label=label,
-                    mode=mode,
-                    tokens=tokens,
-                    home_svg_path=home_svg_path,
-                    opacity=home_asset[1],
-                    rendering=home_asset[2],
-                    out_dir=out_dir,
-                    prefix=prefix,
-                    duration_s=anim_duration,
-                    num_frames=anim_frames,
-                    keep_html=keep_html,
-                )
-            )
+    if animate:
+        target_surfaces = ("home", "chat") if anim_surface == "both" else (anim_surface,)
+        for surf in target_surfaces:
+            asset_tuple = home_asset if surf == "home" else chat_asset
+            cfg = wallpapers.get(surf) if isinstance(wallpapers.get(surf), dict) else None
+            if asset_tuple and cfg and str(cfg.get("src", "")).lower().endswith(".svg"):
+                svg_path = (plugin_dir / cfg["src"]).resolve()
+                if svg_path.is_file() and svg_path.is_relative_to(plugin_dir.resolve()):
+                    warnings.extend(
+                        render_animation_audit(
+                            browser=browser,
+                            slug=slug,
+                            theme_id=theme_id,
+                            label=label,
+                            mode=mode,
+                            tokens=tokens,
+                            syntax=syntax,
+                            surface=surf,
+                            svg_path=svg_path,
+                            opacity=asset_tuple[1],
+                            rendering=asset_tuple[2],
+                            col_asset=col_asset,
+                            out_dir=out_dir,
+                            prefix=prefix,
+                            duration_s=anim_duration,
+                            num_frames=anim_frames,
+                            keep_html=keep_html,
+                        )
+                    )
 
     if not keep_html:
         shutil.rmtree(html_dir, ignore_errors=True)
@@ -1052,6 +1077,7 @@ def main() -> int:
     parser.add_argument("--animate", action="store_true", help="Deterministically scrub animated SVG Home wallpaper into MP4 + 4x2 filmstrip PNG")
     parser.add_argument("--anim-duration", type=float, default=6.0, help="Seconds of animation to sample with --animate (default: 6.0)")
     parser.add_argument("--anim-frames", type=int, default=24, help="Number of frames to capture with --animate (default: 24)")
+    parser.add_argument("--anim-surface", choices=["home", "chat", "both"], default="home", help="Which animated SVG surface(s) to record with --animate (default: home)")
     parser.add_argument("--keep-html", action="store_true", help="Keep intermediate HTML files and probe PNGs")
     parser.add_argument("--output-dir", type=Path, help="Custom output directory (defaults to .tmp/visual-audit/<slug>)")
     args = parser.parse_args()
@@ -1092,6 +1118,7 @@ def main() -> int:
                     animate=args.animate,
                     anim_duration=args.anim_duration,
                     anim_frames=args.anim_frames,
+                    anim_surface=args.anim_surface,
                     keep_html=args.keep_html,
                 )
             )

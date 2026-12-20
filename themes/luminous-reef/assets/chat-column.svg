@@ -1,13 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <!-- Borderless feathered dark scrim behind the reading column for crisp unbubbled prose -->
+    <!-- Pure 13-stop cosine/smoothstep horizontal reading cushion (ZERO filter clipping seams, ZERO banding!) -->
     <linearGradient id="reading-scrim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#05111d" stop-opacity="0"/>
-      <stop offset="5%" stop-color="#05111d" stop-opacity="0.20"/>
-      <stop offset="14%" stop-color="#05111d" stop-opacity="0.72"/>
-      <stop offset="86%" stop-color="#05111d" stop-opacity="0.72"/>
-      <stop offset="95%" stop-color="#05111d" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="3%" stop-color="#040e19" stop-opacity="0.03"/>
+      <stop offset="7%" stop-color="#040e19" stop-opacity="0.11"/>
+      <stop offset="12%" stop-color="#040e19" stop-opacity="0.28"/>
+      <stop offset="17%" stop-color="#040e19" stop-opacity="0.50"/>
+      <stop offset="22%" stop-color="#040e19" stop-opacity="0.72"/>
+      <stop offset="28%" stop-color="#040e19" stop-opacity="0.86"/>
+      <stop offset="50%" stop-color="#040e19" stop-opacity="0.88"/>
+      <stop offset="72%" stop-color="#040e19" stop-opacity="0.86"/>
+      <stop offset="78%" stop-color="#040e19" stop-opacity="0.72"/>
+      <stop offset="83%" stop-color="#040e19" stop-opacity="0.50"/>
+      <stop offset="88%" stop-color="#040e19" stop-opacity="0.28"/>
+      <stop offset="93%" stop-color="#040e19" stop-opacity="0.11"/>
+      <stop offset="97%" stop-color="#040e19" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#040e19" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft vertical top/bottom vignette to gently unify the composer zone -->
+    <linearGradient id="vertical-cushion" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040e19" stop-opacity="0.34"/>
+      <stop offset="10%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="86%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040e19" stop-opacity="0.46"/>
     </linearGradient>
 
     <!-- Soft feathered horizontal masks: guarantee ZERO vertical cuts against open side panels -->
@@ -36,13 +53,11 @@
       <stop offset="48%" stop-color="#38c8e8" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
     </radialGradient>
-
     <radialGradient id="b-amber" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffd99a" stop-opacity="0.34"/>
       <stop offset="48%" stop-color="#f6a84e" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
     </radialGradient>
-
     <radialGradient id="spark" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#eafaff" stop-opacity="0.82"/>
       <stop offset="42%" stop-color="#7ce4fa" stop-opacity="0.30"/>
@@ -57,9 +72,12 @@
     .twk-1 { animation: twk 13s ease-in-out -2s infinite; }
     .twk-2 { animation: twk 17s ease-in-out -7s infinite; }
 
-    /* Mobile / narrow split panes: soften veil to preserve open ocean Remote look, hide margin bokeh */
-    @media (max-width: 760px), (orientation: portrait) {
-      .reading-veil { opacity: 0.42; }
+    /* Narrow phones (up to 640px): soften cushion so mobile jellyfish &amp; particles shine softly; keep 800x900 desktop split panes crisp */
+    @media (max-width: 640px) {
+      .reading-veil { opacity: 0.44; }
+      .col-ambient { display: none; }
+    }
+    @media (max-width: 760px) {
       .col-ambient { display: none; }
     }
 
@@ -83,8 +101,11 @@
     }
   </style>
 
-  <!-- Feathered borderless dark scrim anchoring crisp readability directly behind chat prose -->
-  <rect x="0" y="0" width="100%" height="100%" fill="url(#reading-scrim)" class="reading-veil"/>
+  <!-- Seamless cosine-feathered dark reading cushion + gentle vertical vignette -->
+  <g class="reading-veil">
+    <rect x="0" y="0" width="100%" height="100%" fill="url(#reading-scrim)"/>
+    <rect x="0" y="0" width="100%" height="100%" fill="url(#vertical-cushion)"/>
+  </g>
 
   <!-- Left reading-column margin (feathered horizontal mask prevents hard cuts) -->
   <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMinYMid meet">

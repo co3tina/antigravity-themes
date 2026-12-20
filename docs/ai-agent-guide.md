@@ -141,7 +141,7 @@ Antigravity renders SVG wallpapers strictly via `<img src="data:image/svg+xml,..
   - `<foreignObject>` elements and external subresources (`http://`, `https://`, `//`, CSS `@import`, external fonts/images).
 - **Supported for dynamic & reactive backgrounds:**
   - Autonomous CSS `@keyframes` and purely time-based SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`).
-  - **Layout-reactive `@media` queries inside SVG `<style>`:** In Chromium, `@media (max-width: ...)`, `@media (min-width: ...)`, and `@media (aspect-ratio: ...)` evaluate against the **rendered CSS layout box of the `<img>` element** (not the whole OS window). Resizing Antigravity or toggling sidebars/side panels dynamically triggers SVG art-direction breakpoints in `home`, `chat`, and `chatColumn`. Because `home` and `chat` use `object-cover`, `@media` tracks the `<img>` box while edges crop visually — combine `@media` rules with central safe-zone framing.
+  - **Layout-reactive `@media` queries inside SVG `<style>` (CRITICAL Chromium quirk):** In Chromium, `@media (max-width: ...)` and `@media (orientation: portrait)` evaluate against the **rendered CSS `<img>` box** *ONLY* when the root `<svg>` has **no `viewBox`** (use `<svg width="100%" height="100%">` and wrap the scene in a nested `<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">`). If `viewBox` is placed on the root `<svg>`, Chromium freezes `@media` evaluation at the intrinsic `1600×900` landscape box and portrait phone rules **never fire**! Also avoid raw `<` characters inside CSS comments in `<style>` (breaks XML parsing). Prefer `max-width: 640px` over `orientation: portrait` for phone-only chat layers so `800×900` desktop split panes remain serene.
   - `@media (prefers-reduced-motion: reduce)` — mandatory for all animated SVGs.
   - Animated `.webp` (`<= 4 MiB`) when complex raster/painterly motion is needed.
 
@@ -202,8 +202,8 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
      2. Distant dimmed fauna (small scale, lower opacity).
      3. Root-anchored swaying plants/foliage (`transform-origin` at the root base).
      4. Hero centerpiece & midground swimming fauna (trajectories start and end **behind** the foreground occluders!).
-     5. **Foreground occluders** (sculpted rocks, coral outcrops, foliage edges placed **above** the swim tracks so fauna emerge from and hide smoothly behind scenery).
-     6. Ambient bokeh & rising micro-bubbles.
+     5. **Foreground occluders** (sculpted rocks, coral outcrops, foliage edges placed **above** the swim tracks so fauna emerge from and hide smoothly behind scenery). **NEVER lower `<g opacity="...">` below `1` on foreground rock/stone occluders** — fish will visibly ghost through semi-transparent stone! Darken RGB values directly in Pillow and solidify interior alpha to `255` instead.
+     6. Ambient bokeh, 3-depth marine snow particles, and rising micro-bubbles.
    - **Never** combine an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` — always nest a static `<g transform="...">` wrapper (e.g., for position or `scale(-1, 1)` mirroring) inside/around the animated `<g class="...">`.
 
 5. **Articulated Hybrid Sprites (natural jellyfish & fish motion):**
@@ -232,7 +232,7 @@ Never ship wallpaper changes blind. Run the local Chromium visual harness (uses 
 ```bash
 python3 scripts/visual-test.py <slug>
 python3 scripts/visual-test.py <slug> --animate   # deterministic CSS scrubbing -> MP4 + 4x2 filmstrip PNG
-python3 scripts/visual-test.py <slug> --animate --anim-duration 6.0 --anim-frames 24
+python3 scripts/visual-test.py <slug> --animate --anim-surface both  # records home + chat MP4 & filmstrips
 ```
 
 `--animate` deterministically pauses and shifts CSS `animation-delay` inside the SVG `<style>` block (working around headless Chromium's `--virtual-time-budget` not reliably advancing animations inside `<img src="data:image/svg+xml,...">`), captures frames in parallel, encodes `animation-home.mp4` via `ffmpeg`, builds `animation-home-filmstrip.png` (`4×2` timestamped grid), and logs `meanFrameDiff` / `maxFrameDiff` motion metrics (warning if `maxFrameDiff < 0.05`).
