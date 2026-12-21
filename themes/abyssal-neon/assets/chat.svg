@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <!-- Calm deep-sea abyssal gradient keeping central prose spotless -->
+    <!-- Original dark deep-sea abyssal gradient keeping central prose spotless -->
     <linearGradient id="chat-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#051422"/>
       <stop offset="50%" stop-color="#07111a"/>
@@ -17,24 +17,71 @@
       <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Bioluminescent mist around both chat kelp bases -->
-    <radialGradient id="mist-cyan-base" cx="50%" cy="58%" r="52%">
-      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.28"/>
-      <stop offset="38%" stop-color="#5eead4" stop-opacity="0.14"/>
-      <stop offset="72%" stop-color="#0b3344" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="mist-violet-base" cx="50%" cy="58%" r="52%">
-      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.26"/>
-      <stop offset="38%" stop-color="#e879f9" stop-opacity="0.13"/>
-      <stop offset="72%" stop-color="#2a1147" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="mist-teal-whisper" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.16"/>
-      <stop offset="55%" stop-color="#38d9d9" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
-    </radialGradient>
+    <!-- Beer-Lambert exponential attenuation mask for calm realistic underwater rays -->
+    <linearGradient id="chat-ray-vmask-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="16%" stop-color="#ffffff" stop-opacity="0.84"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.50"/>
+      <stop offset="64%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="85%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="97%" stop-color="#ffffff" stop-opacity="0.015"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="chat-ray-vmask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+      <rect width="1600" height="1000" fill="url(#chat-ray-vmask-g)"/>
+    </mask>
+    <!-- Eye-safe Gaussian cross-beam gradients (perpendicular in rotated local ray coords) -->
+    <linearGradient id="cray-pen-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2ea5b8" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#38d9d9" stop-opacity="0.008"/>
+      <stop offset="50%" stop-color="#5eead4" stop-opacity="0.020"/>
+      <stop offset="78%" stop-color="#38d9d9" stop-opacity="0.008"/>
+      <stop offset="100%" stop-color="#2ea5b8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cray-core-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#38d9d9" stop-opacity="0.014"/>
+      <stop offset="38%" stop-color="#5eead4" stop-opacity="0.032"/>
+      <stop offset="50%" stop-color="#8bece8" stop-opacity="0.050"/>
+      <stop offset="62%" stop-color="#5eead4" stop-opacity="0.032"/>
+      <stop offset="78%" stop-color="#38d9d9" stop-opacity="0.014"/>
+      <stop offset="100%" stop-color="#38d9d9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cray-slv-mint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#5eead4" stop-opacity="0.014"/>
+      <stop offset="50%" stop-color="#99f6e4" stop-opacity="0.036"/>
+      <stop offset="72%" stop-color="#5eead4" stop-opacity="0.014"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cray-pen-violet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#a78bfa" stop-opacity="0.008"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.018"/>
+      <stop offset="78%" stop-color="#a78bfa" stop-opacity="0.008"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cray-core-violet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#c084fc" stop-opacity="0.012"/>
+      <stop offset="38%" stop-color="#d8b4fe" stop-opacity="0.028"/>
+      <stop offset="50%" stop-color="#e9d5ff" stop-opacity="0.044"/>
+      <stop offset="62%" stop-color="#d8b4fe" stop-opacity="0.028"/>
+      <stop offset="78%" stop-color="#c084fc" stop-opacity="0.012"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Deeper bottom fade mask dissolving kelp roots smoothly above the bottom edge (y=815..948) -->
+    <linearGradient id="kelp-bottom-fade-g" gradientUnits="userSpaceOnUse" x1="0" y1="815" x2="0" y2="948">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="24%" stop-color="#c0c0c0" stop-opacity="1"/>
+      <stop offset="50%" stop-color="#5c5c5c" stop-opacity="1"/>
+      <stop offset="76%" stop-color="#181818" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="kelp-bottom-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+      <rect width="1600" height="1000" fill="url(#kelp-bottom-fade-g)"/>
+    </mask>
 
     <!-- Soft dark backdrop halo for crisp figure-ground separation over kelp -->
     <radialGradient id="creature-halo" cx="50%" cy="50%" r="50%">
@@ -139,15 +186,15 @@
     .chat-tail-dart { animation: chatTailDartL 1.24s ease-in-out -0.4s infinite; }
     .chat-tail-dart-fast { animation: chatTailDartL 1.06s ease-in-out infinite; }
 
-    /* Dual-period sway for desktop flank kelp stalks + breathing base mist */
+    /* Dual-period sway for desktop flank kelp stalks + drifting flank light shafts */
     .col-gust-l { transform-box: fill-box; transform-origin: 50% 98%; animation: colGustA 39s ease-in-out -7s infinite; }
     .col-gust-r { transform-box: fill-box; transform-origin: 50% 98%; animation: colGustB 43s ease-in-out -11s infinite; }
     .sway-kelp-l { transform-box: fill-box; transform-origin: 50% 98%; animation: colSwayA 25s ease-in-out infinite; }
     .sway-kelp-r { transform-box: fill-box; transform-origin: 50% 98%; animation: colSwayB 27s ease-in-out -8s infinite; }
-    .mist-l1 { animation: mistPulseA 19s ease-in-out infinite; }
-    .mist-l2 { animation: mistPulseB 29s ease-in-out -7s infinite; }
-    .mist-r1 { animation: mistPulseA 23s ease-in-out -5s infinite; }
-    .mist-r2 { animation: mistPulseB 31s ease-in-out -13s infinite; }
+    .chat-ray-1 { animation: chatRayDriftA 31s ease-in-out -5s infinite; }
+    .chat-ray-2 { animation: chatRayDriftB 41s ease-in-out -17s infinite; }
+    .chat-ray-3 { animation: chatRayDriftA 37s ease-in-out -11s infinite; }
+    .chat-ray-4 { animation: chatRayDriftB 47s ease-in-out -23s infinite; }
 
     /* Dynamic quasi-random full-height jellyfish roaming along both kelps (>200 h non-repeating) */
     .side-jelly-l-wx { animation: sideWX1 73s ease-in-out -11s infinite; }
@@ -298,13 +345,13 @@
     @keyframes colGustA { 0%, 100% { transform: rotate(-0.7deg); } 46% { transform: rotate(1.1deg); } }
     @keyframes colGustB { 0%, 100% { transform: rotate(0.8deg); } 44% { transform: rotate(-1.1deg); } }
 
-    @keyframes mistPulseA {
-      0%, 100% { transform: translate(0px, 0px) scale(1.0); opacity: 0.64; }
-      50% { transform: translate(6px, -8px) scale(1.06); opacity: 1.0; }
+    @keyframes chatRayDriftA {
+      0%, 100% { transform: translateX(-12px); opacity: 0.62; }
+      50% { transform: translateX(14px); opacity: 1; }
     }
-    @keyframes mistPulseB {
-      0%, 100% { transform: translate(0px, 0px) scale(0.98); opacity: 0.60; }
-      50% { transform: translate(-8px, -10px) scale(1.08); opacity: 0.96; }
+    @keyframes chatRayDriftB {
+      0%, 100% { transform: translateX(12px); opacity: 0.88; }
+      50% { transform: translateX(-14px); opacity: 0.56; }
     }
 
     /* Quasi-random full-height jellyfish roaming tracks along both kelps */
@@ -520,7 +567,7 @@
       .chat-bob-a, .chat-bob-b,
       .chat-tail-r, .chat-tail-r-alt, .chat-tail-l, .chat-tail-veil, .chat-tail-dart, .chat-tail-dart-fast,
       .col-gust-l, .col-gust-r, .sway-kelp-l, .sway-kelp-r,
-      .mist-l1, .mist-l2, .mist-r1, .mist-r2,
+      .chat-ray-1, .chat-ray-2, .chat-ray-3, .chat-ray-4,
       .side-jelly-l-wx, .side-jelly-l-wy, .side-jelly-l-wy2, .side-jelly-l-body, .side-jelly-l-dome,
       .side-jelly-l-arms-l, .side-jelly-l-arms-c, .side-jelly-l-arms-r,
       .side-jelly-r-wx, .side-jelly-r-wy, .side-jelly-r-wy2, .side-jelly-r-body, .side-jelly-r-dome,
@@ -545,6 +592,54 @@
     <rect width="1600" height="1000" fill="url(#chat-bg)"/>
     <rect width="1600" height="1000" fill="url(#ambient-left)"/>
     <rect width="1600" height="1000" fill="url(#ambient-right)"/>
+
+    <!-- Realistic diverging underwater light shafts from shared surface vanishing point S(800,-2000) -->
+    <g mask="url(#chat-ray-vmask)">
+      <!-- Very quiet mid-column wisps hinting at 3D ocean volume behind prose -->
+      <g class="chat-ray-4">
+        <g transform="rotate(5.64 800 -2000)">
+          <polygon points="780,-30 820,-30 854,1055 746,1055" fill="url(#cray-slv-mint)" opacity="0.34"/>
+        </g>
+        <g transform="rotate(-5.88 800 -2000)">
+          <polygon points="780,-29 820,-29 854,1056 746,1056" fill="url(#cray-slv-mint)" opacity="0.28"/>
+        </g>
+      </g>
+      <!-- Desktop flank ray clusters (penumbra + hero beam + delicate slivers) -->
+      <g class="chat-flank-layer">
+        <g class="chat-ray-4">
+          <g transform="rotate(13.70 800 -2000)">
+            <polygon points="722.5,18.5 877.5,18.5 955,1128 645,1128" fill="url(#cray-pen-cyan)"/>
+          </g>
+          <g transform="rotate(-13.81 800 -2000)">
+            <polygon points="720,19.5 880,19.5 957.5,1129 642.5,1129" fill="url(#cray-pen-violet)"/>
+          </g>
+        </g>
+        <g class="chat-ray-1">
+          <g transform="rotate(14.04 800 -2000)">
+            <polygon points="776,21.6 824,21.6 861,1132 739,1132" fill="url(#cray-core-cyan)"/>
+          </g>
+          <g transform="rotate(-15.72 800 -2000)">
+            <polygon points="790,37.7 810,37.7 826,1157 774,1157" fill="url(#cray-slv-mint)" opacity="0.65"/>
+          </g>
+        </g>
+        <g class="chat-ray-3">
+          <g transform="rotate(12.05 800 -2000)">
+            <polygon points="790,5.1 810,5.1 826,1108 774,1108" fill="url(#cray-slv-mint)" opacity="0.78"/>
+          </g>
+          <g transform="rotate(10.29 800 -2000)">
+            <polygon points="792,-7.3 808,-7.3 821,1089 779,1089" fill="url(#cray-slv-mint)" opacity="0.56"/>
+          </g>
+          <g transform="rotate(-10.19 800 -2000)">
+            <polygon points="791,-7.9 809,-7.9 823,1088 777,1088" fill="url(#cray-slv-mint)" opacity="0.58"/>
+          </g>
+        </g>
+        <g class="chat-ray-2">
+          <g transform="rotate(-13.92 800 -2000)">
+            <polygon points="776,20.5 824,20.5 861,1131 739,1131" fill="url(#cray-core-violet)"/>
+          </g>
+        </g>
+      </g>
+    </g>
 
     <!-- Edge-biased marine snow and glowing bioluminescent motes (central prose stays spotless) -->
     <g>
@@ -578,15 +673,9 @@
       <g transform="translate(974.0, 924.0) scale(0.90)"><g class="mote-c"><use href="#mote-magenta"/></g></g>
     </g>
 
-    <!-- Desktop outer flanks: bioluminescent mist, 20% smaller dimmed kelps, vivid full-height jellyfish, multi-height two-sided guests & micro-plankton -->
+    <!-- Desktop outer flanks: 20% smaller dimmed kelps with composer-level bottom fade, vivid full-height jellyfish, multi-height two-sided guests & micro-plankton -->
     <g class="chat-flank-layer">
-      <!-- Soft bioluminescent mist glowing around both kelp bases (outside x=400..1200) -->
-      <ellipse class="mist-l1" cx="242" cy="972" rx="148" ry="112" fill="url(#mist-cyan-base)"/>
-      <ellipse class="mist-l2" cx="222" cy="908" rx="116" ry="86" fill="url(#mist-teal-whisper)"/>
-      <ellipse class="mist-r1" cx="1358" cy="972" rx="148" ry="112" fill="url(#mist-violet-base)"/>
-      <ellipse class="mist-r2" cx="1378" cy="908" rx="116" ry="86" fill="url(#mist-teal-whisper)"/>
-
-      <!-- Nano Banana 3 radiolarians & copepods around flanks and base mist -->
+      <!-- Nano Banana 3 radiolarians & copepods around flanks -->
       <g transform="translate(188.0, 258.0) scale(0.400)" opacity="0.86"><g class="micro-a"><use href="#spr-plankton_radiolarian" x="-42.0" y="-42.0"/></g></g>
       <g transform="translate(358.0, 768.0) scale(0.340)" opacity="0.82"><g class="micro-b"><use href="#spr-plankton_radiolarian" x="-42.0" y="-42.0"/></g></g>
       <g transform="translate(1418.0, 244.0) scale(0.420)" opacity="0.86"><g class="micro-c"><use href="#spr-plankton_radiolarian" x="-42.0" y="-42.0"/></g></g>
@@ -595,13 +684,14 @@
       <g transform="translate(1266.0, 168.0) scale(0.340)" opacity="0.82"><g class="copepod-b"><use href="#spr-plankton_copepod" x="-44.5" y="-46.0"/></g></g>
       <g transform="translate(1412.0, 822.0) scale(0.380)" opacity="0.80"><g class="copepod-a"><use href="#spr-plankton_copepod" x="-44.5" y="-46.0"/></g></g>
 
-      <!-- Left kelp (20% smaller at scale 0.76, dimmed to 0.68 for clean figure-ground hierarchy) -->
-      <g transform="translate(166, 309) scale(0.76)">
-        <g class="col-gust-l"><g class="sway-kelp-l"><use href="#spr-flora_chat_kelp_left" opacity="0.68"/></g></g>
-      </g>
-      <!-- Right kelp (20% smaller at scale 0.76, dimmed to 0.68) -->
-      <g transform="translate(1280, 309) scale(0.76)">
-        <g class="col-gust-r"><g class="sway-kelp-r"><use href="#spr-flora_chat_kelp_right" opacity="0.68"/></g></g>
+      <!-- Flank kelps (raised ~47px higher to start around y=262, roots strongly faded by y=948) -->
+      <g mask="url(#kelp-bottom-fade)">
+        <g transform="translate(166, 262) scale(0.76)">
+          <g class="col-gust-l"><g class="sway-kelp-l"><use href="#spr-flora_chat_kelp_left" opacity="0.68"/></g></g>
+        </g>
+        <g transform="translate(1280, 262) scale(0.76)">
+          <g class="col-gust-r"><g class="sway-kelp-r"><use href="#spr-flora_chat_kelp_right" opacity="0.68"/></g></g>
+        </g>
       </g>
 
       <!-- Multi-height two-sided kelp guests IN FRONT of dimmed kelps with dark halos -->

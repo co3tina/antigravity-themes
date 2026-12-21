@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <!-- Deep-sea abyssal ocean backdrop matching #07111a -->
+    <!-- Original dark deep-sea abyssal backdrop (#07111a) -->
     <linearGradient id="bg-ocean" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#051422"/>
       <stop offset="42%" stop-color="#07121c"/>
@@ -23,6 +23,60 @@
       <stop offset="55%" stop-color="#3b1d5a" stop-opacity="0.03"/>
       <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </radialGradient>
+
+    <!-- Beer-Lambert exponential attenuation mask for realistic underwater light rays -->
+    <linearGradient id="ray-vmask-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="14%" stop-color="#ffffff" stop-opacity="0.86"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.54"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="82%" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="96%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="ray-vmask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <rect width="1600" height="900" fill="url(#ray-vmask-g)"/>
+    </mask>
+    <!-- Gaussian cross-beam gradients (perpendicular in rotated local ray coords) -->
+    <linearGradient id="ray-pen-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2ea5b8" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#38d9d9" stop-opacity="0.012"/>
+      <stop offset="50%" stop-color="#5eead4" stop-opacity="0.028"/>
+      <stop offset="78%" stop-color="#38d9d9" stop-opacity="0.012"/>
+      <stop offset="100%" stop-color="#2ea5b8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray-core-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#38d9d9" stop-opacity="0.018"/>
+      <stop offset="38%" stop-color="#5eead4" stop-opacity="0.048"/>
+      <stop offset="50%" stop-color="#93f0ee" stop-opacity="0.074"/>
+      <stop offset="62%" stop-color="#5eead4" stop-opacity="0.048"/>
+      <stop offset="80%" stop-color="#38d9d9" stop-opacity="0.018"/>
+      <stop offset="100%" stop-color="#38d9d9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray-slv-mint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#5eead4" stop-opacity="0.020"/>
+      <stop offset="50%" stop-color="#a7f3f0" stop-opacity="0.052"/>
+      <stop offset="72%" stop-color="#5eead4" stop-opacity="0.020"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray-pen-violet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#a78bfa" stop-opacity="0.011"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.024"/>
+      <stop offset="78%" stop-color="#a78bfa" stop-opacity="0.011"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray-core-violet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#c084fc" stop-opacity="0.018"/>
+      <stop offset="38%" stop-color="#d8b4fe" stop-opacity="0.042"/>
+      <stop offset="50%" stop-color="#e9d5ff" stop-opacity="0.062"/>
+      <stop offset="62%" stop-color="#d8b4fe" stop-opacity="0.042"/>
+      <stop offset="78%" stop-color="#c084fc" stop-opacity="0.018"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
 
     <!-- Lightweight radial-gradient bioluminescent plankton motes (zero blur filter overhead) -->
     <radialGradient id="g-mote-cyan" cx="50%" cy="50%" r="50%">
@@ -90,7 +144,15 @@
     @media (max-width: 640px) {
       .desktop-edge-flora { opacity: 0.22; }
       .kelp-guest-layer { opacity: 0; }
+      .ray-wide { opacity: 0; }
     }
+
+    /* Subtle drifting abyssal light shafts */
+    .ray-1 { animation: rayDriftA 29s ease-in-out -4s infinite; }
+    .ray-2 { animation: rayDriftB 37s ease-in-out -13s infinite; }
+    .ray-3 { animation: rayDriftA 41s ease-in-out -21s infinite; }
+    .ray-4 { animation: rayDriftB 31s ease-in-out -9s infinite; }
+    .ray-5 { animation: rayDriftA 47s ease-in-out -17s infinite; }
 
     /* Triple-axis coprime wandering and 3-strand dynamic tentacles for permanent jellyfish */
     .jelly-1-wx { animation: jWanderX1 67s ease-in-out -11s infinite; }
@@ -516,7 +578,17 @@
       76% { transform: translate(-7px, -6px) rotate(15deg); }
     }
 
+    @keyframes rayDriftA {
+      0%, 100% { transform: translateX(-14px); opacity: 0.62; }
+      50% { transform: translateX(16px); opacity: 1; }
+    }
+    @keyframes rayDriftB {
+      0%, 100% { transform: translateX(14px); opacity: 0.88; }
+      50% { transform: translateX(-16px); opacity: 0.56; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .ray-1, .ray-2, .ray-3, .ray-4, .ray-5,
       .jelly-1-wx, .jelly-1-wy, .jelly-1-body, .jelly-1-dome, .jelly-1-arms-l, .jelly-1-arms-c, .jelly-1-arms-r,
       .jelly-2-wx, .jelly-2-wy, .jelly-2-body, .jelly-2-dome, .jelly-2-arms-l, .jelly-2-arms-c, .jelly-2-arms-r,
       .jelly-3-wx, .jelly-3-wy, .jelly-3-body, .jelly-3-dome, .jelly-3-arms-l, .jelly-3-arms-c, .jelly-3-arms-r,
@@ -549,6 +621,62 @@
     <rect width="1600" height="900" fill="url(#top-aura-cyan)"/>
     <rect width="1600" height="900" fill="url(#top-aura-center)"/>
     <rect width="1600" height="900" fill="url(#top-aura-violet)"/>
+
+    <!-- Realistic diverging underwater light shafts from shared surface vanishing point S(760,-1800) -->
+    <g mask="url(#ray-vmask)">
+      <!-- Left cluster (penumbra + hero beam + delicate slivers) -->
+      <g class="ray-5 ray-wide">
+        <g transform="rotate(12.85 760 -1800)">
+          <polygon points="687.5,6 832.5,6 905,1010 615,1010" fill="url(#ray-pen-cyan)"/>
+        </g>
+      </g>
+      <g class="ray-1 ray-wide">
+        <g transform="rotate(12.72 760 -1800)">
+          <polygon points="737,5 783,5 819,1008 701,1008" fill="url(#ray-core-cyan)"/>
+        </g>
+      </g>
+      <g class="ray-4 ray-wide">
+        <g transform="rotate(10.13 760 -1800)">
+          <polygon points="751,-12 769,-12 784,983 736,983" fill="url(#ray-slv-mint)"/>
+        </g>
+        <g transform="rotate(7.60 760 -1800)">
+          <polygon points="749,-24 771,-24 789,964 731,964" fill="url(#ray-slv-mint)" opacity="0.78"/>
+        </g>
+      </g>
+      <!-- Center cluster (frames Pelagia cleanly on both desktop and mobile) -->
+      <g class="ray-2">
+        <g transform="rotate(-0.28 760 -1800)">
+          <polygon points="677.5,-40 842.5,-40 920,940 600,940" fill="url(#ray-pen-cyan)"/>
+        </g>
+        <g transform="rotate(0 760 -1800)">
+          <polygon points="734,-40 786,-40 823,940 697,940" fill="url(#ray-core-cyan)"/>
+        </g>
+      </g>
+      <g class="ray-4">
+        <g transform="rotate(-2.09 760 -1800)">
+          <polygon points="751,-39 769,-39 782,942 738,942" fill="url(#ray-slv-mint)" opacity="0.82"/>
+        </g>
+      </g>
+      <!-- Right cluster (soft aqua sliver + subtle violet refraction around Chrysaora) -->
+      <g class="ray-4 ray-wide">
+        <g transform="rotate(-6.10 760 -1800)">
+          <polygon points="749,-30 771,-30 789,955 731,955" fill="url(#ray-slv-mint)" opacity="0.65"/>
+        </g>
+      </g>
+      <g class="ray-3 ray-wide">
+        <g transform="rotate(-12.98 760 -1800)">
+          <polygon points="685,7 835,7 907.5,1011 612.5,1011" fill="url(#ray-pen-violet)"/>
+        </g>
+        <g transform="rotate(-12.85 760 -1800)">
+          <polygon points="737,6 783,6 818,1010 702,1010" fill="url(#ray-core-violet)"/>
+        </g>
+      </g>
+      <g class="ray-1 ray-wide">
+        <g transform="rotate(-15.08 760 -1800)">
+          <polygon points="751,24 769,24 784,1036 736,1036" fill="url(#ray-slv-mint)" opacity="0.58"/>
+        </g>
+      </g>
+    </g>
 
     <!-- Subtle marine snow + bioluminescent plankton motes, radiolarians & copepods -->
     <g>
