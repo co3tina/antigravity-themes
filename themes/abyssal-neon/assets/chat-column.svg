@@ -1,219 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <linearGradient id="col-kelp-mint" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.06"/>
-      <stop offset="55%" stop-color="#5eead4" stop-opacity="0.46"/>
-      <stop offset="100%" stop-color="#7ae7e5" stop-opacity="0.68"/>
+    <!-- Wide zero-derivative smoothstep horizontal reading cushion matching #07111a -->
+    <linearGradient id="reading-cushion" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#07111a" stop-opacity="0"/>
+      <stop offset="2%" stop-color="#07111a" stop-opacity="0"/>
+      <stop offset="4.50%" stop-color="#07111a" stop-opacity="0.010"/>
+      <stop offset="7.00%" stop-color="#07111a" stop-opacity="0.037"/>
+      <stop offset="9.50%" stop-color="#07111a" stop-opacity="0.076"/>
+      <stop offset="12.00%" stop-color="#07111a" stop-opacity="0.120"/>
+      <stop offset="14.50%" stop-color="#07111a" stop-opacity="0.164"/>
+      <stop offset="17.00%" stop-color="#07111a" stop-opacity="0.202"/>
+      <stop offset="19.50%" stop-color="#07111a" stop-opacity="0.230"/>
+      <stop offset="22%" stop-color="#07111a" stop-opacity="0.240"/>
+      <stop offset="78%" stop-color="#07111a" stop-opacity="0.240"/>
+      <stop offset="80.50%" stop-color="#07111a" stop-opacity="0.230"/>
+      <stop offset="83.00%" stop-color="#07111a" stop-opacity="0.202"/>
+      <stop offset="85.50%" stop-color="#07111a" stop-opacity="0.164"/>
+      <stop offset="88.00%" stop-color="#07111a" stop-opacity="0.120"/>
+      <stop offset="90.50%" stop-color="#07111a" stop-opacity="0.076"/>
+      <stop offset="93.00%" stop-color="#07111a" stop-opacity="0.037"/>
+      <stop offset="95.50%" stop-color="#07111a" stop-opacity="0.010"/>
+      <stop offset="98%" stop-color="#07111a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#07111a" stop-opacity="0"/>
     </linearGradient>
-
-    <linearGradient id="col-kelp-violet" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.05"/>
-      <stop offset="55%" stop-color="#c084fc" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.62"/>
-    </linearGradient>
-
-    <linearGradient id="col-blade-mint" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38d9d9" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.02"/>
-    </linearGradient>
-
-    <linearGradient id="col-blade-violet" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.13"/>
-      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.02"/>
-    </linearGradient>
-
-    <linearGradient id="col-jelly-cyan" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4deeea" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="#38d9d9" stop-opacity="0.02"/>
-    </linearGradient>
-
-    <linearGradient id="col-jelly-violet" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.02"/>
-    </linearGradient>
-
-    <filter id="col-glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="2.1" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
 
   <style>
-    /* Two-segment swaying kelp pinned tightly to outer margins */
-    .sway-base-l { transform-origin: 24px 990px; animation: colRootA 25s ease-in-out infinite; }
-    .sway-top-l { transform-origin: 24px 665px; animation: colTopA 19s ease-in-out -3s infinite; }
-
-    .sway-base-r { transform-origin: 1376px 990px; animation: colRootB 27s ease-in-out -8s infinite; }
-    .sway-top-r { transform-origin: 1376px 655px; animation: colTopB 21s ease-in-out -5s infinite; }
-
-    /* Calm synchronized jet-propulsion jellyfish pulses */
-    .side-jelly-l { animation: floatSideL 31s linear infinite; }
-    .side-bell-l { transform-box: fill-box; transform-origin: 50% 42%; animation: sideBellL 31s linear infinite; }
-
-    .side-jelly-r { animation: floatSideR 37s linear -11s infinite; }
-    .side-bell-r { transform-box: fill-box; transform-origin: 50% 42%; animation: sideBellR 37s linear -11s infinite; }
-
-    .side-oral { transform-box: fill-box; transform-origin: 50% 0%; animation: sideOral 9.5s ease-in-out infinite; }
-    .side-tentacle { transform-box: fill-box; transform-origin: 50% 0%; animation: sideTentacle 11s ease-in-out -2.5s infinite; }
-
-    @keyframes colRootA {
-      0%, 100% { transform: rotate(-1.0deg); }
-      50% { transform: rotate(1.1deg); }
-    }
-    @keyframes colRootB {
-      0%, 100% { transform: rotate(1.0deg); }
-      50% { transform: rotate(-1.1deg); }
-    }
-    @keyframes colTopA {
-      0%, 100% { transform: rotate(-2.0deg); }
-      50% { transform: rotate(2.1deg); }
-    }
-    @keyframes colTopB {
-      0%, 100% { transform: rotate(2.0deg); }
-      50% { transform: rotate(-2.1deg); }
-    }
-
-    @keyframes floatSideL {
-      0% { transform: translate(0px, 0px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
-      10% { transform: translate(2px, -8px) rotate(0.6deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-      20% { transform: translate(4px, -16px) rotate(1.4deg); animation-timing-function: ease-in-out; }
-      44% { transform: translate(6px, -4px) rotate(-0.6deg); animation-timing-function: cubic-bezier(0.36, 0, 0.22, 1); }
-      52% { transform: translate(3px, -16px) rotate(-1.6deg); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
-      60% { transform: translate(1px, -24px) rotate(-1.8deg); animation-timing-function: ease-in-out; }
-      100% { transform: translate(0px, 0px) rotate(-0.8deg); }
-    }
-    @keyframes sideBellL {
-      0% { transform: scale(1.0, 1.0); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
-      10% { transform: scale(0.93, 1.07); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-      20% { transform: scale(1.04, 0.96); animation-timing-function: ease-in-out; }
-      44% { transform: scale(1.01, 0.99); animation-timing-function: cubic-bezier(0.36, 0, 0.22, 1); }
-      52% { transform: scale(0.90, 1.09); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
-      60% { transform: scale(1.06, 0.94); animation-timing-function: ease-in-out; }
-      100% { transform: scale(1.0, 1.0); }
-    }
-
-    @keyframes floatSideR {
-      0% { transform: translate(0px, 0px) rotate(0.8deg); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
-      11% { transform: translate(-2px, -7px) rotate(-0.6deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-      22% { transform: translate(-4px, -15px) rotate(-1.4deg); animation-timing-function: ease-in-out; }
-      50% { transform: translate(-6px, -3px) rotate(0.7deg); animation-timing-function: cubic-bezier(0.36, 0, 0.22, 1); }
-      57% { transform: translate(-3px, -15px) rotate(1.5deg); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
-      64% { transform: translate(-1px, -22px) rotate(1.9deg); animation-timing-function: ease-in-out; }
-      100% { transform: translate(0px, 0px) rotate(0.8deg); }
-    }
-    @keyframes sideBellR {
-      0% { transform: scale(1.0, 1.0); animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1); }
-      11% { transform: scale(0.93, 1.07); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-      22% { transform: scale(1.04, 0.96); animation-timing-function: ease-in-out; }
-      50% { transform: scale(1.01, 0.99); animation-timing-function: cubic-bezier(0.36, 0, 0.22, 1); }
-      57% { transform: scale(0.90, 1.09); animation-timing-function: cubic-bezier(0.18, 1, 0.32, 1); }
-      64% { transform: scale(1.06, 0.94); animation-timing-function: ease-in-out; }
-      100% { transform: scale(1.0, 1.0); }
-    }
-
-    @keyframes sideOral {
-      0%, 100% { transform: skewX(-3.6deg) scaleY(1.0); }
-      50% { transform: skewX(3.8deg) scaleY(1.03); }
-    }
-    @keyframes sideTentacle {
-      0%, 100% { transform: skewX(3.2deg); }
-      50% { transform: skewX(-3.4deg); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .sway-base-l, .sway-top-l, .sway-base-r, .sway-top-r,
-      .side-jelly-l, .side-bell-l, .side-jelly-r, .side-bell-r,
-      .side-oral, .side-tentacle {
-        animation: none !important;
-      }
+    @media (max-width: 640px) {
+      .reading-veil { opacity: 0.45; }
     }
   </style>
 
-  <!-- Left reading-column margin (anchored to the left edge without stretching) -->
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMinYMid meet">
-    <g filter="url(#col-glow)">
-      <!-- Small Aurelia-inspired jellyfish near the left margin -->
-      <g class="side-jelly-l">
-        <g transform="translate(36, 242) scale(0.56)">
-          <g class="side-tentacle" fill="none" stroke-linecap="round">
-            <path d="M -34 10 C -42 42, -28 74, -36 108" stroke="#38d9d9" stroke-opacity="0.56" stroke-width="1.5"/>
-            <path d="M -16 12 C -24 46, -10 82, -18 118" stroke="#5eead4" stroke-opacity="0.65" stroke-width="1.5"/>
-            <path d="M 16 12 C 24 46, 10 82, 18 116" stroke="#7ae7e5" stroke-opacity="0.6" stroke-width="1.5"/>
-            <path d="M 34 10 C 42 40, 28 72, 36 104" stroke="#38d9d9" stroke-opacity="0.52" stroke-width="1.5"/>
-          </g>
-          <g class="side-oral" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M -6 10 C -13 38, 2 66, -8 98 C -14 118, -4 134, -9 148 C -2 132, -8 114, -2 94 C 6 66, -6 38, -1 10 Z" fill="url(#col-jelly-cyan)" stroke="#5eead4" stroke-opacity="0.72" stroke-width="1.3"/>
-            <path d="M 5 10 C 12 40, -2 70, 7 102 C 13 122, 3 136, 8 148 C 1 134, 7 116, 1 96 C -6 68, 6 40, 2 10 Z" fill="url(#col-jelly-cyan)" stroke="#4deeea" stroke-opacity="0.7" stroke-width="1.25"/>
-          </g>
-          <g class="side-bell-l">
-            <path d="M -46 11 C -46 -18, -28 -32, 0 -33 C 28 -32, 46 -18, 46 11 C 38 14, 30 9, 22 12 C 14 15, -14 15, -22 12 C -30 9, -38 14, -46 11 Z" fill="url(#col-jelly-cyan)" stroke="#4deeea" stroke-width="2.1" stroke-linejoin="round"/>
-            <path d="M -29 5 C -26 -14, -14 -23, 0 -24 C 14 -23, 26 -14, 29 5" fill="none" stroke="#99f6e4" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round"/>
-          </g>
-        </g>
-      </g>
-
-      <!-- Organic swaying kelp along the left edge -->
-      <g class="sway-base-l" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 24 990 C 14 875, 36 765, 24 665" fill="none" stroke="url(#col-kelp-mint)" stroke-width="1.8"/>
-        <path d="M 28 795 C 48 778, 60 756, 64 728 C 48 746, 36 768, 28 795 Z" fill="url(#col-blade-mint)" stroke="#5eead4" stroke-opacity="0.34" stroke-width="1.0"/>
-        <circle cx="29" cy="792" r="2.0" fill="#5eead4" fill-opacity="0.4"/>
-
-        <g class="sway-top-l">
-          <path d="M 24 665 C 12 560, 36 475, 20 382" fill="none" stroke="url(#col-kelp-mint)" stroke-width="1.6"/>
-          <path d="M 23 595 C 44 576, 58 552, 62 522 C 44 542, 32 568, 23 595 Z" fill="url(#col-blade-mint)" stroke="#5eead4" stroke-opacity="0.46" stroke-width="1.05"/>
-          <circle cx="24" cy="591" r="2.2" fill="#5eead4" fill-opacity="0.5"/>
-          <path d="M 24 475 C 44 456, 56 432, 60 404 C 44 424, 32 448, 24 475 Z" fill="url(#col-blade-mint)" stroke="#7ae7e5" stroke-opacity="0.5" stroke-width="1.0"/>
-          <circle cx="25" cy="472" r="2.1" fill="#7ae7e5" fill-opacity="0.55"/>
-          <path d="M 20 382 C 10 368, 6 352, 10 338 C 19 352, 24 368, 20 382 Z" fill="url(#col-blade-mint)" stroke="#7ae7e5" stroke-opacity="0.56" stroke-width="0.95"/>
-          <circle cx="20" cy="382" r="2.3" fill="#99f6e4" fill-opacity="0.68"/>
-        </g>
-      </g>
-    </g>
-  </svg>
-
-  <!-- Right reading-column margin (anchored to the right edge without stretching) -->
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMaxYMid meet">
-    <g filter="url(#col-glow)">
-      <!-- Small Chrysaora-inspired jellyfish near the right margin -->
-      <g class="side-jelly-r">
-        <g transform="translate(1364, 635) scale(0.54)">
-          <g class="side-tentacle" fill="none" stroke-linecap="round">
-            <path d="M -30 11 C -38 44, -24 78, -32 114" stroke="#c084fc" stroke-opacity="0.56" stroke-width="1.5"/>
-            <path d="M -14 13 C -22 48, -8 84, -16 122" stroke="#d8b4fe" stroke-opacity="0.62" stroke-width="1.5"/>
-            <path d="M 14 13 C 22 48, 8 84, 16 120" stroke="#c084fc" stroke-opacity="0.6" stroke-width="1.5"/>
-            <path d="M 30 11 C 38 42, 24 76, 32 110" stroke="#d8b4fe" stroke-opacity="0.52" stroke-width="1.5"/>
-          </g>
-          <g class="side-oral" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M -6 11 C -13 40, 2 70, -8 104 C -14 124, -4 140, -9 154 C -2 138, -8 120, -2 100 C 6 70, -6 40, -1 11 Z" fill="url(#col-jelly-violet)" stroke="#e879f9" stroke-opacity="0.68" stroke-width="1.3"/>
-            <path d="M 5 11 C 12 42, -2 72, 7 106 C 13 126, 3 140, 8 152 C 1 138, 7 120, 1 100 C -6 70, 6 42, 2 11 Z" fill="url(#col-jelly-violet)" stroke="#c084fc" stroke-opacity="0.7" stroke-width="1.25"/>
-          </g>
-          <g class="side-bell-r">
-            <path d="M -40 12 C -42 -22, -24 -42, 0 -43 C 24 -42, 42 -22, 40 12 C 34 15, 26 9, 18 13 C 10 16, -10 16, -18 13 C -26 9, -34 15, -40 12 Z" fill="url(#col-jelly-violet)" stroke="#c084fc" stroke-width="2.1" stroke-linejoin="round"/>
-            <path d="M -25 6 C -24 -16, -14 -30, 0 -31 C 14 -30, 24 -16, 25 6" fill="none" stroke="#f0abfc" stroke-opacity="0.38" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M 0 -42 C -1 -24, -1 -6, 0 13" fill="none" stroke="#f0abfc" stroke-opacity="0.3" stroke-width="1.05"/>
-          </g>
-        </g>
-      </g>
-
-      <!-- Organic swaying kelp along the right edge -->
-      <g class="sway-base-r" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 1376 990 C 1386 870, 1364 760, 1376 655" fill="none" stroke="url(#col-kelp-violet)" stroke-width="1.8"/>
-        <path d="M 1372 802 C 1352 784, 1340 762, 1336 734 C 1352 752, 1364 774, 1372 802 Z" fill="url(#col-blade-violet)" stroke="#c084fc" stroke-opacity="0.32" stroke-width="1.0"/>
-        <circle cx="1371" cy="798" r="2.0" fill="#c084fc" fill-opacity="0.38"/>
-
-        <g class="sway-top-r">
-          <path d="M 1376 655 C 1388 552, 1364 468, 1380 375" fill="none" stroke="url(#col-kelp-violet)" stroke-width="1.6"/>
-          <path d="M 1377 588 C 1356 568, 1342 544, 1338 514 C 1356 534, 1368 560, 1377 588 Z" fill="url(#col-blade-violet)" stroke="#c084fc" stroke-opacity="0.44" stroke-width="1.05"/>
-          <circle cx="1376" cy="584" r="2.2" fill="#c084fc" fill-opacity="0.48"/>
-          <path d="M 1376 468 C 1356 448, 1344 424, 1340 396 C 1356 416, 1368 440, 1376 468 Z" fill="url(#col-blade-violet)" stroke="#e879f9" stroke-opacity="0.48" stroke-width="1.0"/>
-          <circle cx="1375" cy="464" r="2.1" fill="#d8b4fe" fill-opacity="0.54"/>
-          <path d="M 1380 375 C 1390 360, 1394 344, 1390 330 C 1381 344, 1376 360, 1380 375 Z" fill="url(#col-blade-violet)" stroke="#e879f9" stroke-opacity="0.54" stroke-width="0.95"/>
-          <circle cx="1380" cy="375" r="2.3" fill="#e879f9" fill-opacity="0.64"/>
-        </g>
-      </g>
-    </g>
-  </svg>
+  <rect class="reading-veil" x="0" y="0" width="100%" height="100%" fill="url(#reading-cushion)"/>
 </svg>

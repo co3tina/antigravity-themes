@@ -309,6 +309,8 @@ The script also probes UI-free chat backdrops to measure **worst-case reading-zo
      }
      ```
    - Keep SVGs crisp and compact (well under `512 KiB`).
+   - **Raster flora sharpness & tall desktop chat flanks:** Never upscale embedded WebP kelp/flora sprites in SVG — encode slightly above the rendered pixel height with subtle RGB-only sharpening (leaving alpha halos untouched) and scale down (`<= 0.90`). For tall continuous `9:16` flanking flora in Chat, place them in the wide open outer flanks of `chat.svg` (outside `x=400..1200`, guarded by `@media (max-width: 960px)` so split panes and mobile stay clean) rather than squeezing them into the narrow `48px` margins of `chat-column.svg` — leaving `chat-column.svg` as a clean smoothstep reading cushion — and tune WebP `alpha_quality` (`~65–72`) to keep detailed transparent silhouettes well under `512 KiB`.
+   - **Figure-ground separation over raster flora:** When luminous creatures swim in front of detailed raster plants, dim the background flora (`opacity ~0.65–0.70`) and attach a soft dark radial backdrop halo (`#050e17` `0.68 -> 0`) inside each creature's moving group so silhouettes remain crisp at every position.
 4. **Adding a Paired Light + Dark Variant:**
    - Add a second JSON file inside `themes/<slug>/themes/<id>-light.json` sharing the same `label` with `"mode": "light"`.
    - Antigravity scopes preset labels by `mode`, so both variants appear cleanly under one name.
