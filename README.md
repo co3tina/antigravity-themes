@@ -15,6 +15,7 @@ More themes are planned. Every theme lives in its own standalone plugin director
 | Preview | Theme | Mode | Wallpapers | Details |
 | :---: | :--- | :---: | :--- | :--- |
 | [<img src="./previews/abyssal-neon/palette.svg" alt="Abyssal Neon palette preview" width="380" />](./docs/themes/abyssal-neon.md) | **Abyssal Neon** (`abyssal-neon`)<br/>Bioluminescent deep-sea dark theme with subtle neon jellyfish, fish, and swaying marine plants. | Dark | Home · Chat · Chat Column *(animated SVG)* | [Docs & Specs](./docs/themes/abyssal-neon.md) |
+| [<img src="./previews/luminous-reef/preview.webp" alt="Luminous Reef animated preview" width="380" />](./docs/themes/luminous-reef.md) | **Luminous Reef** (`luminous-reef`)<br/>Living photorealistic bioluminescent reef dark theme with Nano Banana jellyfish, schooling fish hiding behind foreground rocks, swaying kelp, and zero-clip side-panel masks. | Dark | Home · Chat · Chat Column *(hybrid animated SVG)* | [Docs & Specs](./docs/themes/luminous-reef.md) |
 
 > **Want to add real app screenshots or GIFs?** Follow the Linux / Wayland guide in [docs/preview-capture-guide.md](./docs/preview-capture-guide.md) and drop files into `previews/<slug>/`.
 
@@ -82,6 +83,7 @@ antigravity-themes/
 ├── scripts/
 │   ├── install.sh          # Linux CLI installer (--list, --symlink, --all, --uninstall)
 │   ├── validate.py         # Zero-dependency schema, WCAG AA, SVG, and docs validator
+│   ├── visual-test.py      # Headless Chromium visual audit (desktop, split, mobile Remote)
 │   └── generate-previews.py# Deterministic SVG palette card generator (--check for CI)
 ├── AGENTS.md               # Primary AI agent instructions & living-documentation policy
 ├── CLAUDE.md               # Pointer to AGENTS.md

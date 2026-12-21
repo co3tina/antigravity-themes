@@ -200,7 +200,15 @@ def is_reserved_label(label: str, mode: str) -> bool:
     return False
 
 
-def validate_svg_file(path: Path, *, require_reduced_motion: bool, errors: list[str], ctx: str) -> None:
+def validate_svg_file(
+    path: Path,
+    *,
+    require_reduced_motion: bool,
+    errors: list[str],
+    ctx: str,
+    warnings: list[str] | None = None,
+    is_wallpaper: bool = False,
+) -> None:
     try:
         content = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
@@ -219,11 +227,75 @@ def validate_svg_file(path: Path, *, require_reduced_motion: bool, errors: list[
     if root.tag != f"{{{SVG_NS}}}svg":
         errors.append(f'{ctx}: SVG root must be <svg xmlns="{SVG_NS}">, got {root.tag}')
 
+    smil_tags = {"animate", "animatetransform", "animatemotion", "set"}
+    href_attrs = {"href", "{http://www.w3.org/1999/xlink}href"}
+    has_fe_turbulence = False
+    animates_turbulence = False
+    css_chunks: list[str] = []
+    reported_script = False
+
     for elem in root.iter():
         local_name = elem.tag.split("}", 1)[-1].lower()
-        if local_name == "script":
+        if local_name == "script" and not reported_script:
             errors.append(f"{ctx}: SVG must not contain <script> elements")
-            break
+            reported_script = True
+        if is_wallpaper and local_name == "foreignobject":
+            errors.append(
+                f"{ctx}: Wallpaper SVG must not contain <foreignObject> elements"
+            )
+        if local_name == "feturbulence":
+            has_fe_turbulence = True
+        if local_name == "style":
+            css_chunks.append("".join(elem.itertext()))
+
+        for attr_name, attr_val in elem.attrib.items():
+            local_attr = attr_name.split("}", 1)[-1].lower()
+            if re.match(r"^on[a-z]+$", local_attr):
+                errors.append(
+                    f"{ctx}: SVG must not contain inline event handler attribute '{local_attr}'"
+                )
+            if is_wallpaper and attr_name in href_attrs:
+                stripped = attr_val.strip()
+                if re.match(r"^(?:https?:|//)", stripped, re.IGNORECASE):
+                    errors.append(
+                        f"{ctx}: Wallpaper SVG must not reference external URL ({stripped})"
+                    )
+            if is_wallpaper and local_name in smil_tags and local_attr in {"begin", "end"}:
+                if re.search(
+                    r"\b(?:click|mouseover|mouseout|mousedown|mouseup|mousemove|focusin|focusout|accesskey)\b",
+                    attr_val,
+                    re.IGNORECASE,
+                ):
+                    errors.append(
+                        f"{ctx}: Wallpaper SVG SMIL '{local_attr}' trigger '{attr_val}' does not fire in secure image mode"
+                    )
+
+        if is_wallpaper and local_name == "animate":
+            attr_target = elem.attrib.get("attributeName", "").strip().lower()
+            if attr_target in {"basefrequency", "numoctaves"}:
+                animates_turbulence = True
+
+    if is_wallpaper and css_chunks:
+        clean_css = re.sub(r"/\*.*?\*/", "", "\n".join(css_chunks), flags=re.DOTALL)
+        if re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", clean_css, re.IGNORECASE):
+            errors.append(
+                f"{ctx}: Wallpaper SVG CSS must not use @import or external url(...) subresources"
+            )
+        pseudo_match = re.search(
+            r":(?:hover|active|focus|focus-within|focus-visible)\b",
+            clean_css,
+            re.IGNORECASE,
+        )
+        if pseudo_match:
+            errors.append(
+                f"{ctx}: Wallpaper SVG CSS uses '{pseudo_match.group(0)}', which does not fire in secure image mode"
+            )
+
+    if is_wallpaper and warnings is not None and has_fe_turbulence and animates_turbulence:
+        warnings.append(
+            f"{ctx}: Animating <feTurbulence> baseFrequency/numOctaves causes heavy CPU usage in Chromium; "
+            "prefer layered gradients with transform/opacity animations"
+        )
 
     if require_reduced_motion and ("@keyframes" in content or "<animate" in content):
         if "prefers-reduced-motion" not in content:
@@ -540,7 +612,14 @@ def validate_plugin(
                     errors.append(
                         f"{w_ctx}: SVG size {asset_size} bytes exceeds 512 KiB limit ({MAX_SVG_BYTES})"
                     )
-                validate_svg_file(w_path, require_reduced_motion=True, errors=errors, ctx=w_ctx)
+                validate_svg_file(
+                    w_path,
+                    require_reduced_motion=True,
+                    errors=errors,
+                    ctx=w_ctx,
+                    warnings=warnings,
+                    is_wallpaper=True,
+                )
                 notes.append(f"  wallpaper {surface}: {cfg['src']} ({asset_size} B, SVG OK)")
             else:
                 if asset_size > MAX_RASTER_BYTES:

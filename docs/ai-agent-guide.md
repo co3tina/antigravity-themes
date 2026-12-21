@@ -41,6 +41,8 @@ Do **not** add custom top-level fields — Antigravity silently discards them an
 
 ### Theme Schema (`themes/<id>.json`, JSONC)
 
+> **Declarative-only limitation:** Antigravity theme plugins only support color `seeds`, Prism `syntax` overrides, and `wallpapers`. They cannot inject custom UI CSS (such as link `:hover` glows, transitions, text shadows, or custom text animations) into the Antigravity app UI.
+
 ```jsonc
 {
   "id": "my-theme",
@@ -124,15 +126,149 @@ Plugins declaring any of these labels for the matching mode are silently ignored
   - *Design tip:* Place key visual subjects in the upper 55% of the `viewBox`.
 - **`wallpapers.chat`:** covers the full conversation pane (`object-cover`, centered). Aspect ratio swings widely from ultra-wide landscape to narrow portrait when sidebars/panels open, so keep focal objects subtle and away from hard edges. Assistant prose, thinking rows, and tool rows sit directly over the wallpaper with **no opaque bubble**; fenced code blocks use translucent `bg-muted` (~4% tint). Keep the center dark/calm (or bright/calm in light mode).
 - **`wallpapers.chatColumn`:** layered above `chat`, anchored to the reading column (`3rem` wider than text on each side). SVGs render with `object-fill`, so use **nested `<svg>` anchors pinned to the left and right edges** to prevent horizontal stretching of decorative motifs.
+- **Mobile & narrow-viewport safe-zone:** Because `home` and `chat` render with `object-cover` centered, portrait/mobile screens (`9:16`) crop far left and right edges (on a `1600×900` canvas, roughly only the central third `x ≈ 550–1050` remains visible). Keep at least one focal subject or ambient anchor inside this central safe-zone so mobile views still look intentional, and consider `@media` rules in `chatColumn` SVGs so outer margin motifs stay subtle or scale gracefully on very narrow panes.
+- **SVG `transform` attribute vs. CSS `transform` animation:** Never place an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` element — CSS `transform` overrides the SVG attribute and snaps elements to `(0, 0)`. Instead, wrap a static positioning `<g transform="...">` around an inner animated `<g class="...">`.
 - **Strong contrast mode:** adds a `55% background` veil over the chat wallpaper stack.
+
+### Secure Image Mode & Interactivity Boundaries
+
+Antigravity renders SVG wallpapers strictly via `<img src="data:image/svg+xml,...">` (Chromium **secure image mode**), isolating each asset as a non-interactive sub-document:
+
+- **Blocked / non-functional (enforced by `scripts/validate.py`):**
+  - JavaScript: `<script>` elements and inline `on*` event handlers (`onclick`, `onmousemove`, `onkeydown`, etc.).
+  - Pointer & keyboard CSS pseudo-classes: `:hover`, `:active`, `:focus`, `:focus-within`, `:focus-visible` never receive input events inside `<img>`.
+  - Interactive SMIL triggers: `begin`/`end` expressions referencing `click`, `mouseover`, `mouseout`, `mousedown`, `mouseup`, `mousemove`, `focusin`, `focusout`, or `accessKey(...)`.
+  - `<foreignObject>` elements and external subresources (`http://`, `https://`, `//`, CSS `@import`, external fonts/images).
+- **Supported for dynamic & reactive backgrounds:**
+  - Autonomous CSS `@keyframes` and purely time-based SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`).
+  - **Layout-reactive `@media` queries inside SVG `<style>` (CRITICAL Chromium quirk):** In Chromium, `@media (max-width: ...)` and `@media (orientation: portrait)` evaluate against the **rendered CSS `<img>` box** *ONLY* when the root `<svg>` has **no `viewBox`** (use `<svg width="100%" height="100%">` and wrap the scene in a nested `<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">`). If `viewBox` is placed on the root `<svg>`, Chromium freezes `@media` evaluation at the intrinsic `1600×900` landscape box and portrait phone rules **never fire**! Also avoid raw `<` characters inside CSS comments in `<style>` (breaks XML parsing). Prefer `max-width: 640px` over `orientation: portrait` for phone-only chat layers so `800×900` desktop split panes remain serene.
+  - `@media (prefers-reduced-motion: reduce)` — mandatory for all animated SVGs.
+  - Animated `.webp` (`<= 4 MiB`) when complex raster/painterly motion is needed.
+
+### Chromium GPU & Compositor Performance Rules
+
+- **Animate compositor-friendly properties only:** Prefer `transform` (`translate`, `scale`, `rotate`), `opacity`, and subtle `stroke-dashoffset`. Avoid animating path geometry (`d`), layout attributes, or gradient stops.
+- **Never animate `<feTurbulence>`:** Animating `baseFrequency` or `numOctaves` forces per-frame CPU noise regeneration in Chromium/Skia (`scripts/validate.py` warns on this).
+- **Prefer layered volumetric gradients over heavy filters:** Build depth, atmospheric haze, glowing halos, and specular highlights with stacked multi-stop `linearGradient` / `radialGradient` shapes rather than per-element `<feGaussianBlur>`. When static glow/blur filters are used, keep `stdDeviation` modest, tighten filter bounds (`x`, `y`, `width`, `height`), and apply the filter to an outer layer `<g>` rather than dozens of animated child nodes.
+- **Use prime-number loop periods + negative delays:** Staggering durations (`13 s`, `17 s`, `23 s`, `29 s`, `37 s`, `43 s`, `53 s`) with negative `animation-delay` offsets keeps multi-object scenes organic, non-repetitive, and immediately alive on first paint.
+
+### Mobile & Antigravity Remote Design Spec
+
+When users connect from a phone via **Antigravity Remote** (typically `390×844` / `9:19.5` portrait OLED screens), `wallpapers.home` and `wallpapers.chat` scale with `object-fit: cover` centered. That severely crops the left and right edges of a `16:9` canvas:
+
+| Target Viewport | Aspect Ratio | Visible Horizontal Band on `1600×900` | Safe Unclipped Hero Box |
+| :--- | :---: | :---: | :---: |
+| Desktop (`1600×900`) | `16:9` | `x: 0–1600` (`100%`) | `x: 80–1520`, `y: 36–460` |
+| Split pane (`760×900`) | `~0.84` | `x: 420–1180` (`47%`) | `x: 470–1130`, `y: 44–420` |
+| **Antigravity Remote (`390×844`)** | **`~0.46` (`9:19.5`)** | **`x: 592–1008` (`26%`)** | **`x: 630–970`, `y: 48–340`** |
+
+- **Hero placement on `home`:** Center one complete, unclipped focal subject inside **`x: 630–970, y: 48–340`** (roughly `39%–61%` width, `5%–38%` height) so phones display an intentional centerpiece above the greeting pill while desktop monitors enjoy flanking depth/scenery.
+- **Thumb-zone & greeting clearance:** Keep the lower half (`y > 48%`) calm and matched to `background` so the mobile greeting pill, composer bar, and approval cards remain clean and legible.
+- **OLED chat readability:** Keep mobile chat backdrops dark/calm across nearly the full width (`x: 6–94%`) because prose, code blocks, and `Approve`/`Reject` cards span almost edge-to-edge.
+- **Portrait SVG adaptation:** In animated SVG wallpapers, use `@media (max-width: 640px), (orientation: portrait)` (or `(max-width: 760px)` for `chatColumn`) to hide peripheral decorations that would otherwise get sliced or crowd narrow phone margins.
+- **Asset weight for cellular networks:** Aim for `<= 700 KiB` on `home.webp` and `<= 350 KiB` on `chat.webp` (hard limit `4 MiB`).
+
+### SVG vs. Raster `.webp` Decision Matrix
+
+| Visual Goal | Best Format | Why |
+| :--- | :--- | :--- |
+| Photorealistic nature, underwater lighting, bokeh, painterly art | `.webp` (via `image-generator` / photography) | True optical depth, translucency, and surface detail without crude clip-art polygons |
+| Stylized neon outlines, geometric/architectural motifs, calm vector ambience | Animated `.svg` (`<= 512 KiB`) | Infinite sharpness, tiny payload, native CSS `@keyframes` & `@media` breakpoints |
+| Photorealistic base + gentle ambient motion | Hybrid (`.webp` for `home`/`chat` + lightweight animated `.svg` for `chatColumn`) | Cinematic realism paired with subtle GPU-friendly edge motion & zero mobile clutter |
+| **Living photorealistic animated scene (recommended for flagship themes)** | **Hybrid Animated SVG** (`.svg` embedding Nano Banana `.webp` sprites via `data:image/webp;base64,...` + `<use>`) | True Nano Banana 3 / latest photographic detail **plus** 60 FPS CSS `@keyframes`, foreground occlusion behind rocks/coral, and `@media` breakpoints inside Chromium secure image mode |
+
+### Nano Banana 3 / Latest: Hybrid Animated SVG & Sprite Pipeline
+
+Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/svg+xml,...">`), which **natively supports embedded `data:image/webp;base64,...` sprites inside `<defs>` + `<use>`**. This lets themes combine photorealistic **Nano Banana 3 / latest** (`image-generator`) art with smooth, compositor-accelerated CSS animations — without any JavaScript or external URLs.
+
+1. **Prompting rules for isolated Nano Banana sprites:**
+   - Generate the **empty atmospheric backdrop** separately (`NO fish, NO jellyfish, NO foreground rocks`) so every moving subject can animate independently.
+   - Generate each **moving sprite & foreground occluder** on a **strictly uniform pure solid black (`#000000`) background** (for dark themes; pure white `#ffffff` for light themes) with generous margins around the entire silhouette and *zero* bokeh, haze, bubbles, text, or watermarks.
+   - Lock consistent lighting direction (e.g., *soft top-down cyan-aqua rim light matching `#05111d` deep ocean*), side profiles facing right for swimmers (flip left-facing instances via nested `<g transform="scale(-1, 1)">`), and upright centered posture for jellyfish/plants.
+   - Always inspect every generated image via `read_file` before extraction; reject and regenerate any cropped or noisy output.
+
+2. **Clean alpha extraction (local Python + Pillow, staged in `.tmp/sprites/`):**
+   - **Translucent bioluminescent sprites (jellyfish, glows, nebulae):** Use smooth **luminance-to-alpha** extraction (`lum = max(R, G, B)`; map `<= 12` → `alpha=0`, ramp `12..62` → `0..255`, lift RGB gently by `1 / max(a, 0.28)` clamped to `255` to preserve luminous filaments without dark halos).
+   - **Opaque subjects (fish, reef rocks, kelp, branches):** Use **4-corner BFS flood-fill** on near-black background pixels so dark interior details (eyes, rock crevices) remain 100% opaque, then feather the alpha edge with `GaussianBlur(1.2)` for crisp anti-aliasing.
+   - Crop tightly to the non-transparent bounding box (+4 px padding) and inspect a composite preview sheet over the theme `background` before embedding.
+
+3. **Base64 byte budgeting (`<= 512 KiB` SVG hard limit):**
+   - Base64 adds `+33%` overhead, so keep the sum of all raw `.webp` files embedded inside one SVG **`<= 360 KiB`** (aim for `<= 470 KiB` total SVG size).
+   - Define each unique sprite **once** inside `<defs><image id="spr-..." href="data:image/webp;base64,..."/></defs>` and instantiate multiple school members/plants via `<use href="#spr-..."/>` at zero extra byte cost!
+
+4. **Foreground occlusion layer stack (no awkward pops or edge cuts):**
+   - Order layers deliberately back-to-front:
+     1. Empty atmospheric backdrop (`backdrop.webp`).
+     2. Distant dimmed fauna (small scale, lower opacity).
+     3. Root-anchored swaying plants/foliage (`transform-origin` at the root base).
+     4. Hero centerpiece & midground swimming fauna (trajectories start and end **behind** the foreground occluders!).
+     5. **Foreground occluders** (sculpted rocks, coral outcrops, foliage edges placed **above** the swim tracks so fauna emerge from and hide smoothly behind scenery). **NEVER lower `<g opacity="...">` below `1` on foreground rock/stone occluders** — fish will visibly ghost through semi-transparent stone! Darken RGB values directly in Pillow and solidify interior alpha to `255` instead.
+     6. Ambient bokeh, 3-depth marine snow particles, and rising micro-bubbles.
+   - **Never** combine an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` — always nest a static `<g transform="...">` wrapper (e.g., for position or `scale(-1, 1)` mirroring) inside/around the animated `<g class="...">`.
+
+5. **Articulated Hybrid Sprites (natural jellyfish & fish motion):**
+   - **Never scale a whole jellyfish sprite uniformly** or glide a rigid fish cutout along a straight `linear` track — both read immediately as robotic paper cutouts.
+   - **Jellyfish:** Split the upper scalloped bell dome from its ruffled central oral arms using smooth arched alpha feathering in Pillow. Place independent, translucent curved SVG outer tentacles slightly tucked *under* the scalloped bell rim (so they never detach at peak contraction) in staggered phase-lagged `<g>` groups (`+0.3–1.1 s` behind the bell). Drive the bell with an asymmetric **4.2–5.4 s** jet-propulsion cycle (fast contraction `scale(0.87, 1.11)` → upward surge `translateY(-16..-24px)` → slow passive expansion).
+   - **Fish:** Split each profile sprite cleanly at the narrow caudal peduncle with a `10–14 px` feathered overlap so no seam opens while flexing. Animate the caudal tail fin around the exact peduncle joint (`1.2–1.9 s` `scaleX` + subtle `skewY`/`rotate`) paired with an opposite-phase body counter-sway (`rotate(±1.6deg)`). Route fish along multi-keyframe **curved surge-and-glide trajectories** with gentle pitch (`rotate(-3.5deg)` climbing, `rotate(+3deg)` diving), starting and ending behind foreground occluders.
+
+6. **Mandatory `chatColumn` horizontal edge-fade `<mask>` & feathered reading scrim:**
+   - Open side panels (Artifacts, Uploaded Files) sit directly flush against `chatColumn`'s outer boundary. Any bokeh orb, glow, or plant touching `x=0` or `x=width` gets sliced cleanly in half.
+   - Wrap left and right nested `<svg>` contents in horizontal linear-gradient `<mask>` elements fading smoothly from `0` at the outer edge (`0–2%`) to `1` across the active margin (`6–11%`) and back to `0` before entering the reading prose (`14%+`):
+     ```xml
+     <linearGradient id="fade-left" x1="0" y1="0" x2="1" y2="0">
+       <stop offset="0%" stop-color="#000"/>
+       <stop offset="5.5%" stop-color="#fff"/>
+       <stop offset="11%" stop-color="#fff"/>
+       <stop offset="15%" stop-color="#000"/>
+     </linearGradient>
+     <mask id="mask-left"><rect width="1400" height="1000" fill="url(#fade-left)"/></mask>
+     ```
+   - When an animated `chat` wallpaper sits behind unbubbled assistant prose, add a **borderless feathered dark/light reading-column scrim** (`0% → 0.72 → 0%` horizontal gradient anchored inside `chatColumn`) and soften it on portrait mobile (`@media (max-width: 760px), (orientation: portrait)`) so desktop prose stays razor-sharp while phone screens keep their atmospheric glow. Anchor any corner seafloor rocks cleanly to the bottom edge (`y + height >= 900`) so they never appear to float mid-screen.
+
+### AI Visual & Animation Testing Workflow (`scripts/visual-test.py`)
+
+Never ship wallpaper changes blind. Run the local Chromium visual harness (uses system Chromium + Pillow + `ffmpeg` — zero extra npm/Playwright installs):
+
+```bash
+python3 scripts/visual-test.py <slug>
+python3 scripts/visual-test.py <slug> --animate   # deterministic CSS scrubbing -> MP4 + 4x2 filmstrip PNG
+python3 scripts/visual-test.py <slug> --animate --anim-surface both  # records home + chat MP4 & filmstrips
+```
+
+`--animate` deterministically pauses and shifts CSS `animation-delay` inside the SVG `<style>` block (working around headless Chromium's `--virtual-time-budget` not reliably advancing animations inside `<img src="data:image/svg+xml,...">`), captures frames in parallel, encodes `animation-home.mp4` via `ffmpeg`, builds `animation-home-filmstrip.png` (`4×2` timestamped grid), and logs `meanFrameDiff` / `maxFrameDiff` motion metrics (warning if `maxFrameDiff < 0.05`).
+
+Outputs are saved strictly to gitignored `.tmp/visual-audit/<slug>/`:
+
+| File | Viewport | Purpose |
+| :--- | :---: | :--- |
+| `01-desktop-home.png` | `1600×900` | `home` wallpaper, fade mask, frosted greeting pill, composer |
+| `02-desktop-chat.png` | `1440×900` | `chat` + `chatColumn`, unbubbled prose, code syntax block, chips |
+| `03-desktop-chat-split.png` | `1120×900` | Conversation pane next to an open **320px right side panel** (verifies zero vertical clipping of `chatColumn` + `@media` behavior) |
+| `04-desktop-chat-strong.png` | `1440×900` | Strong Contrast mode (`55% background` veil + `*Strong` tokens) |
+| `05-mobile-home.png` | `390×844` | **Antigravity Remote** portrait Home crop & thumb-zone composer |
+| `06-mobile-chat.png` | `390×844` | **Antigravity Remote** portrait Chat stream + Approval card |
+| `contact-sheet.png` | 2×3 grid | Single overview image for fast AI visual inspection via `read_file` |
+| `animation-home.mp4` | `960×540` | Real-time encoded MP4 of animated SVG Home wallpaper (with `--animate`) |
+| `animation-home-filmstrip.png` | 4×2 grid | Timestamped 8-frame strip for quick motion review via `read_file` (with `--animate`) |
+
+The script also probes UI-free chat backdrops to measure **worst-case reading-zone contrast** (`p95` luminance in dark mode / `p05` in light mode) and **visual noise (`std_lum`)**, warning if prose legibility drops below `4.5:1` or the center is too busy.
+
+**AI Visual Self-Critique Checklist (before finishing):**
+- [ ] No harsh polygon edges, awkward shapes, or mismatched art styles on `01-desktop-home.png`.
+- [ ] Hero subject sits cleanly above the greeting pill with zero awkward overlap.
+- [ ] `05-mobile-home.png` frames a complete, unclipped centerpiece (no half-cut animals/objects on edges).
+- [ ] `02-desktop-chat.png` and `06-mobile-chat.png` keep unbubbled prose calm and effortless to read (`worstContrast >= 4.5:1`, low `noiseStd`), and any corner rocks/scenery sit anchored to the bottom edge.
+- [ ] `03-desktop-chat-split.png` shows zero horizontal stretching of `chatColumn` and clean `@media` behavior.
+- [ ] For animated SVGs: `animation-home.mp4` and `animation-home-filmstrip.png` confirm organic motion (no rigid whole-sprite scaling, no straight-line linear gliding, no detached tentacles or fish tail seams).
 
 ---
 
 ## 4. Recipes for Improving Existing Themes
 
-1. **Contrast & Eye-Strain Tuning:**
+1. **Contrast, Eye-Strain & Link Hover Tuning:**
    - Run `python3 scripts/validate.py` first to measure exact ratios.
    - Aim for `>= 10:1` on primary body copy when possible (never below `4.5:1`), `>= 4.5:1` for `syntax.comment` on `card` even though AA accent minimum is `3.0:1`, and soften saturated neons slightly so long sessions remain comfortable.
+   - Because Antigravity theme plugins cannot inject custom `:hover` CSS for text or `https://` links, keep `seeds.link` crisp and distinctly separated in hue/luminance from both `foreground` and `codeForeground` (`>= 10:1` on `background` and `card` for dark themes) so Antigravity's built-in underline and hover state feel intentional and legible.
 2. **Syntax Hierarchy Polish:**
    - Give distinct visual roles to `keyword`, `function`, `string`, `number`, `comment`, and `error`/`deleted`.
    - Avoid using the exact same hue for `comment`, `punctuation`, and `variable`.

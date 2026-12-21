@@ -16,12 +16,17 @@ One- or two-sentence description of the mood, color palette, and standout featur
 
 <!-- Uncomment when captured (see ../preview-capture-guide.md):
 ### Animated Preview
-![Theme Name Animated Preview](../../previews/<slug>/preview.gif)
+![Theme Name Animated Preview](../../previews/<slug>/preview.webp)
 
-### Screenshots
+### Desktop Screenshots
 | Home | Empty Chat | Chat with Text & Code |
 | :---: | :---: | :---: |
-| ![Home View](../../previews/<slug>/home.png) | ![Empty Chat View](../../previews/<slug>/chat-empty.png) | ![Chat View](../../previews/<slug>/chat.png) |
+| ![Home View](../../previews/<slug>/home.webp) | ![Empty Chat View](../../previews/<slug>/chat-empty.webp) | ![Chat View](../../previews/<slug>/chat.webp) |
+
+### Mobile Preview (Antigravity Remote)
+<p align="center">
+  <img src="../../previews/<slug>/mobile.webp" alt="Theme Name mobile view" width="280" />
+</p>
 -->
 
 ---

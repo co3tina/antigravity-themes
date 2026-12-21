@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <!-- Pure 13-stop cosine/smoothstep horizontal reading cushion (ZERO filter clipping seams, ZERO banding!) -->
+    <linearGradient id="reading-scrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="3%" stop-color="#040e19" stop-opacity="0.03"/>
+      <stop offset="7%" stop-color="#040e19" stop-opacity="0.11"/>
+      <stop offset="12%" stop-color="#040e19" stop-opacity="0.28"/>
+      <stop offset="17%" stop-color="#040e19" stop-opacity="0.50"/>
+      <stop offset="22%" stop-color="#040e19" stop-opacity="0.72"/>
+      <stop offset="28%" stop-color="#040e19" stop-opacity="0.86"/>
+      <stop offset="50%" stop-color="#040e19" stop-opacity="0.88"/>
+      <stop offset="72%" stop-color="#040e19" stop-opacity="0.86"/>
+      <stop offset="78%" stop-color="#040e19" stop-opacity="0.72"/>
+      <stop offset="83%" stop-color="#040e19" stop-opacity="0.50"/>
+      <stop offset="88%" stop-color="#040e19" stop-opacity="0.28"/>
+      <stop offset="93%" stop-color="#040e19" stop-opacity="0.11"/>
+      <stop offset="97%" stop-color="#040e19" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#040e19" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft vertical top/bottom vignette to gently unify the composer zone -->
+    <linearGradient id="vertical-cushion" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040e19" stop-opacity="0.34"/>
+      <stop offset="10%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="86%" stop-color="#040e19" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040e19" stop-opacity="0.46"/>
+    </linearGradient>
+
+    <!-- Soft feathered horizontal masks: guarantee ZERO vertical cuts against open side panels -->
+    <linearGradient id="mask-grad-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000"/>
+      <stop offset="2.4%" stop-color="#000"/>
+      <stop offset="6.0%" stop-color="#fff"/>
+      <stop offset="11.5%" stop-color="#fff"/>
+      <stop offset="15.5%" stop-color="#000"/>
+      <stop offset="100%" stop-color="#000"/>
+    </linearGradient>
+    <mask id="edge-mask-l"><rect width="1400" height="1000" fill="url(#mask-grad-l)"/></mask>
+
+    <linearGradient id="mask-grad-r" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000"/>
+      <stop offset="84.5%" stop-color="#000"/>
+      <stop offset="88.5%" stop-color="#fff"/>
+      <stop offset="94.0%" stop-color="#fff"/>
+      <stop offset="97.6%" stop-color="#000"/>
+      <stop offset="100%" stop-color="#000"/>
+    </linearGradient>
+    <mask id="edge-mask-r"><rect width="1400" height="1000" fill="url(#mask-grad-r)"/></mask>
+
+    <radialGradient id="b-cyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a8f1ff" stop-opacity="0.44"/>
+      <stop offset="48%" stop-color="#38c8e8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd99a" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#f6a84e" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#05111d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eafaff" stop-opacity="0.82"/>
+      <stop offset="42%" stop-color="#7ce4fa" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38c8e8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <style>
+    .reading-veil { opacity: 1.0; }
+    .drift-a { animation: dA 23s ease-in-out -4s infinite; }
+    .drift-b { animation: dB 29s ease-in-out -11s infinite; }
+    .twk-1 { animation: twk 13s ease-in-out -2s infinite; }
+    .twk-2 { animation: twk 17s ease-in-out -7s infinite; }
+
+    /* Narrow phones (up to 640px): soften cushion so mobile jellyfish &amp; particles shine softly; keep 800x900 desktop split panes crisp */
+    @media (max-width: 640px) {
+      .reading-veil { opacity: 0.44; }
+      .col-ambient { display: none; }
+    }
+    @media (max-width: 760px) {
+      .col-ambient { display: none; }
+    }
+
+    @keyframes dA {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.48; }
+      50% { transform: translate(0px, -18px); opacity: 0.88; }
+    }
+    @keyframes dB {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.40; }
+      50% { transform: translate(0px, 16px); opacity: 0.82; }
+    }
+    @keyframes twk {
+      0%, 100% { opacity: 0.20; }
+      50% { opacity: 0.85; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .drift-a, .drift-b, .twk-1, .twk-2 {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <!-- Seamless cosine-feathered dark reading cushion + gentle vertical vignette -->
+  <g class="reading-veil">
+    <rect x="0" y="0" width="100%" height="100%" fill="url(#reading-scrim)"/>
+    <rect x="0" y="0" width="100%" height="100%" fill="url(#vertical-cushion)"/>
+  </g>
+
+  <!-- Left reading-column margin (feathered horizontal mask prevents hard cuts) -->
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMinYMid meet">
+    <g class="col-ambient" mask="url(#edge-mask-l)">
+      <g class="drift-a"><circle cx="116" cy="240" r="24" fill="url(#b-cyan)"/></g>
+      <g class="drift-b"><circle cx="112" cy="540" r="18" fill="url(#b-amber)"/></g>
+      <g class="drift-a"><circle cx="118" cy="790" r="22" fill="url(#b-cyan)"/></g>
+      <circle class="twk-1" cx="114" cy="180" r="3.2" fill="url(#spark)"/>
+      <circle class="twk-2" cx="122" cy="400" r="2.8" fill="url(#spark)"/>
+      <circle class="twk-1" cx="110" cy="670" r="3.0" fill="url(#spark)"/>
+    </g>
+  </svg>
+
+  <!-- Right reading-column margin (feathered horizontal mask prevents hard cuts) -->
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="xMaxYMid meet">
+    <g class="col-ambient" mask="url(#edge-mask-r)">
+      <g class="drift-b"><circle cx="1284" cy="260" r="24" fill="url(#b-cyan)"/></g>
+      <g class="drift-a"><circle cx="1288" cy="560" r="18" fill="url(#b-amber)"/></g>
+      <g class="drift-b"><circle cx="1282" cy="800" r="22" fill="url(#b-cyan)"/></g>
+      <circle class="twk-2" cx="1286" cy="195" r="3.2" fill="url(#spark)"/>
+      <circle class="twk-1" cx="1278" cy="420" r="2.8" fill="url(#spark)"/>
+      <circle class="twk-2" cx="1290" cy="690" r="3.0" fill="url(#spark)"/>
+    </g>
+  </svg>
+</svg>

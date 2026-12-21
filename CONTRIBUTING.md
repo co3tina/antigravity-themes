@@ -7,13 +7,22 @@ Thank you for helping grow this collection of Google Antigravity UI themes!
 - **Repository content:** All documentation, code, JSON manifests, SVG comments, commit messages, issues, and pull requests must be written in **English**.
 - **AI agent chats:** When using AI coding agents on this repo, agents should still reply to users in the user's own language (see [AGENTS.md](./AGENTS.md)).
 
+## Branching & GitHub Workflow
+
+We follow a clean GitHub promotion model:
+
+- **`main`** — stable, release-ready themes only.
+- **`develop`** — verified integration branch (target for pull requests).
+- **`dev/<github-handle>`** (e.g., `dev/devmiczal`), **`feat/<slug>`**, **`fix/<slug>`** — working branches for active development, merged into `develop` via pull request using [Conventional Commits](https://www.conventionalcommits.org/).
+- **`local/*`** — strictly private local scratchpads (never pushed to any remote).
+
 ## Adding a New Theme
 
 1. Fork/branch the repository.
 2. Create a standalone plugin directory at `themes/<slug>/` (lowercase kebab-case):
    - `themes/<slug>/plugin.json` — official manifest fields only (`name`, `displayName`, `version`, `description`, `author`, `homepage`, `repository`).
    - `themes/<slug>/themes/<id>.json` — valid JSONC (`<= 64 KiB`), non-reserved `label`, WCAG AA contrast.
-   - `themes/<slug>/assets/` — optional `.svg` (`<= 512 KiB`, valid XML, `@media (prefers-reduced-motion: reduce)` if animated) or `.webp`/`.png`/`.jpg` (`<= 4 MiB`). Never place `.gif` wallpapers or preview screenshots inside `themes/<slug>/`.
+   - `themes/<slug>/assets/` — optional `.svg` (`<= 512 KiB`, valid XML, `@media (prefers-reduced-motion: reduce)` if animated) or `.webp`/`.png`/`.jpg` (`<= 4 MiB`). Wallpaper SVGs must be self-contained for Chromium secure image mode (no `<script>`, `on*` handlers, `<foreignObject>`, external URLs, or dead `:hover`/click triggers). Never place `.gif` wallpapers or preview screenshots inside `themes/<slug>/`.
 3. Generate the palette preview card:
    ```bash
    python3 scripts/generate-previews.py
@@ -35,8 +44,11 @@ Run all checks locally:
 ```bash
 python3 scripts/validate.py
 python3 scripts/generate-previews.py --check
+python3 scripts/visual-test.py <slug>
 bash -n scripts/install.sh
 ```
+
+Open `.tmp/visual-audit/<slug>/contact-sheet.png` to visually inspect desktop, split-pane, strong contrast, and **Antigravity Remote** (`390×844`) mobile views before opening a pull request.
 
 If you changed `scripts/install.sh`, test it against a temporary target directory:
 

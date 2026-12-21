@@ -5,7 +5,7 @@ A bioluminescent deep-sea dark theme built on a calm ocean-navy backdrop (`#0711
 - **Plugin directory:** [`themes/abyssal-neon/`](../../themes/abyssal-neon/)
 - **Preset label:** `Abyssal Neon`
 - **Mode:** `dark`
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **Wallpaper surfaces:** `home`, `chat`, `chatColumn` (animated SVG with `prefers-reduced-motion` support)
 
 ---
@@ -99,18 +99,25 @@ All wallpapers are pure, well-formed UTF-8 XML SVGs (`<= 512 KiB`, zero scripts,
 
 ### `assets/home.svg` (`wallpapers.home`, `opacity: 0.95`)
 Designed around Antigravity's built-in Home vertical fade mask (`100%` at `0–12%`, `60%` at `35%`, `25%` at `55%`, `7%` at `72%`, `0%` at `85–100%`):
-- **Jellyfish (3 silhouettes, varied scale & depth):** simple bells with softly waving tentacles, cyan (`#4deeea`) and soft violet (`#c084fc`) strokes, translucent fills, and `feGaussianBlur` soft glow filters. Slow pulsing and drift on `22–34 s` loops.
-- **Minimalist neon fish (2 small schools):** clean streamlined shapes with forked tails drifting in opposite directions in upper and middle bands (`28–45 s`).
-- **Kelp / marine plants:** slender stems and leaves flanking left and right edges, gently swaying (`18–26 s`) with tops positioned cleanly above the fade zone.
-- **Plankton / luminous motes:** tiny mint and violet specks gently twinkling between `0.15` and `0.55` opacity.
+- **Jellyfish (3 distinct species & proportions):**
+  - *Aurelia*-inspired cyan bell (top-left) with scalloped margin, translucent inner dome, delicate petal arcs, ribbon-like undulating oral arms, and 6 varied marginal tentacles.
+  - *Chrysaora*-inspired violet/magenta bell (top-right) with a taller dome, subtle vertical bioluminescent ribs, long flowing oral arms, and 5 marginal tentacles.
+  - Smaller slender sea-mint medusa (center-right) adding depth.
+  - **Synchronized jet propulsion:** prime-number cycles (`29 s`, `37 s`, `31 s`) match bell contraction (`cubic-bezier`) with body thrust — two calm pulses followed by one noticeably livelier burst — while oral arms and outer tentacles lag behind with staggered delays.
+- **Neon fish (2 distinct species silhouettes):**
+  - Upper cyan/mint school of sleek lanternfish (dorsal/adipose/pectoral/ventral fins, gill arc, tiny flank photophores, forked caudal fin).
+  - Middle violet/magenta school with a taller profile and swept dorsal/anal fins.
+  - **Burst-and-glide swimming:** multi-stop `cubic-bezier` trajectories (`37 s` / `43 s`) alternate short accelerating bursts (with subtle pitch) and longer gliding decelerations, paired with staggered bobbing and peduncle-anchored tail wagging (`1.7–2.6 s`).
+- **Kelp / marine plants:** organic stipes with translucent Bezier blades, center midribs, and glowing pneumatocysts along left and right edges, using **two-segment swaying** (gentle base bend + lagged canopy swing) with tops placed cleanly above the fade zone.
+- **Plankton & micro-forms:** soft twinkling specks mixed with sparse luminous diatoms/star motes on gentle elliptical drift cycles (`19–31 s`).
 
 ### `assets/chat.svg` (`wallpapers.chat`, `opacity: 0.55`)
-- Calm, dark ocean gradient with sparse edge-biased plankton and two distant, heavily dimmed fish silhouettes drifting slowly across the upper and lower bands (`38–45 s`).
+- Calm, dark ocean gradient with sparse edge-biased drifting plankton, minimal corner micro-forms, and two distant, dimmed fish silhouettes using the refined anatomy, soft burst-and-glide timing (`47 s` / `53 s`), and gentle tail wagging.
 - The center stays dark and uncluttered so assistant prose (rendered without an opaque bubble) remains crisp and readable.
 
 ### `assets/chat-column.svg` (`wallpapers.chatColumn`, `opacity: 0.72`)
 - Uses **nested `<svg>` anchors pinned independently to the left and right edges** of the reading column so shapes never stretch horizontally as the window or side panels resize.
-- Places swaying kelp and a small drifting jellyfish on each outer margin while keeping the reading area completely clear.
+- Places two-segment swaying kelp (with blades and pneumatocysts) and a refined miniature jellyfish on each outer margin with calm synchronized jet-propulsion pulses (`31 s` / `37 s`), keeping the reading area completely clear.
 
 ---
 
@@ -134,3 +141,4 @@ Abyssal Neon was the founding theme of `antigravity-themes` (initial creation: `
 1. **2026-12-20:** Designed and authored the initial `abyssal-neon` plugin (`plugin.json`, `themes/abyssal-neon.json`, and 3 animated SVGs).
 2. **2026-12-20 (`e4b2be9`):** Published the initial public GitHub repository `co3tina/antigravity-themes`.
 3. **2026-12-20:** Restructured into `themes/abyssal-neon/`, enriched `plugin.json`, translated all docs and SVG comments to English, and added automated WCAG AA / SVG validation, palette card generation, and Linux CLI tooling.
+4. **2026-12-20 (`v1.1.0`):** Upgraded all three SVG wallpapers with refined organic silhouettes (*Aurelia*/*Chrysaora* jellyfish with scalloped bells and oral arms, distinct lanternfish & deep-bodied fish species with fins and photophores, kelp with blades and pneumatocysts, and sparse diatom/star plankton), synchronized jet-propulsion jellyfish pulses with occasional faster bursts, burst-and-glide fish motion with peduncle-anchored tail wagging, two-segment kelp swaying, and drifting plankton.
