@@ -189,7 +189,8 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
 
 2. **Clean alpha extraction (local Python + Pillow, staged in `.tmp/sprites/`):**
    - **Translucent bioluminescent sprites (jellyfish, glows, nebulae):** Use smooth **luminance-to-alpha** extraction (`lum = max(R, G, B)`; map `<= 12` → `alpha=0`, ramp `12..62` → `0..255`, lift RGB gently by `1 / max(a, 0.28)` clamped to `255` to preserve luminous filaments without dark halos).
-   - **Opaque subjects (fish, reef rocks, kelp, branches):** Use **4-corner BFS flood-fill** on near-black background pixels so dark interior details (eyes, rock crevices) remain 100% opaque, then feather the alpha edge with `GaussianBlur(1.2)` for crisp anti-aliasing.
+   - **Opaque subjects (fish, reef rocks, kelp, branches):** Use **4-corner BFS flood-fill** on near-black background pixels so dark interior details (eyes, rock crevices) remain 100% opaque, then feather the alpha edge with `GaussianBlur(1.2)` for crisp anti-aliasing. When starting from a **native transparent PNG** (e.g., via `toolbox-ai-image -b transparent`), zero RGB where `alpha == 0` before premultiplied-alpha resizing, and suppress bright neutral-grey matte RGB on semi-transparent dark rock border pixels (`alpha < 235`) before solidifying interior alpha to `255` — otherwise a faint 1-px dotted fringe appears around dark rock silhouettes.
+   - **Desktop `chat.svg` sidebar offset:** Account for the left sidebar (`~220 px`) when framing `chat.svg` wing flora/jellyfish (`object-cover` centered inside the conversation pane) — keep focal wing motifs inward around `x ≈ 150–1260` on `1600×900` so they frame the reading column symmetrically rather than hiding off-screen.
    - Crop tightly to the non-transparent bounding box (+4 px padding) and inspect a composite preview sheet over the theme `background` before embedding.
 
 3. **Base64 byte budgeting (`<= 512 KiB` SVG hard limit):**
@@ -223,7 +224,31 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
      </linearGradient>
      <mask id="mask-left"><rect width="1400" height="1000" fill="url(#fade-left)"/></mask>
      ```
-   - When an animated `chat` wallpaper sits behind unbubbled assistant prose, add a **borderless feathered dark/light reading-column scrim** (`0% → 0.72 → 0%` horizontal gradient anchored inside `chatColumn`) and soften it on portrait mobile (`@media (max-width: 760px), (orientation: portrait)`) so desktop prose stays razor-sharp while phone screens keep their atmospheric glow. Anchor any corner seafloor rocks cleanly to the bottom edge (`y + height >= 900`) so they never appear to float mid-screen.
+   - **Seamless reading-column fade (NO hard vertical seams!):** When an animated `chat` wallpaper sits behind unbubbled assistant prose, the transition between the reading-column cushion (`chatColumn`) and the side `chat` wallpaper **MUST** be a wide, silky horizontal gradient reaching `stop-opacity="0"` across a dead-flat **`0%..2%` and `98%..100%` outer buffer** (19-stop zero-derivative smoothstep curve, peaking around `0.84–0.88` across `34%–66%`):
+     ```xml
+     <linearGradient id="reading-scrim" x1="0" y1="0" x2="1" y2="0">
+       <stop offset="0%" stop-color="#050e17" stop-opacity="0"/>
+       <stop offset="2%" stop-color="#050e17" stop-opacity="0"/>
+       <stop offset="5%" stop-color="#050e17" stop-opacity="0.015"/>
+       <stop offset="9%" stop-color="#050e17" stop-opacity="0.06"/>
+       <stop offset="14%" stop-color="#050e17" stop-opacity="0.16"/>
+       <stop offset="19%" stop-color="#050e17" stop-opacity="0.34"/>
+       <stop offset="24%" stop-color="#050e17" stop-opacity="0.56"/>
+       <stop offset="29%" stop-color="#050e17" stop-opacity="0.74"/>
+       <stop offset="34%" stop-color="#050e17" stop-opacity="0.84"/>
+       <stop offset="50%" stop-color="#050e17" stop-opacity="0.88"/>
+       <stop offset="66%" stop-color="#050e17" stop-opacity="0.84"/>
+       <stop offset="71%" stop-color="#050e17" stop-opacity="0.74"/>
+       <stop offset="76%" stop-color="#050e17" stop-opacity="0.56"/>
+       <stop offset="81%" stop-color="#050e17" stop-opacity="0.34"/>
+       <stop offset="86%" stop-color="#050e17" stop-opacity="0.16"/>
+       <stop offset="91%" stop-color="#050e17" stop-opacity="0.06"/>
+       <stop offset="95%" stop-color="#050e17" stop-opacity="0.015"/>
+       <stop offset="98%" stop-color="#050e17" stop-opacity="0"/>
+       <stop offset="100%" stop-color="#050e17" stop-opacity="0"/>
+     </linearGradient>
+     ```
+     **NEVER** layer an unmasked full-width vertical vignette `<rect>` (`x=0..100%`) inside `chat-column.svg` — because its top/bottom opacity stays non-zero right up to `x=0%` and `x=100%`, it creates a sharp vertical cutoff line against `chat.svg`. Soften `.reading-veil` strictly at `@media (max-width: 640px)` (not `orientation: portrait`) so `800×900` desktop split panes stay crisp while mobile screens keep their atmospheric glow. Anchor any corner seafloor rocks cleanly to the bottom edge (`y + height >= 900`) so they never appear to float mid-screen.
 
 ### AI Visual & Animation Testing Workflow (`scripts/visual-test.py`)
 
