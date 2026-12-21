@@ -22,6 +22,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = REPO_ROOT / "themes"
+PROTO_ROOT = REPO_ROOT / ".tmp" / "proto"
 DEFAULT_AUDIT_ROOT = REPO_ROOT / ".tmp" / "visual-audit"
 
 BROWSER_CANDIDATES = (
@@ -362,6 +363,7 @@ def make_chat_html(
     col_asset: tuple[str, float, str] | None,
     show_sidebar: bool = True,
     show_right_panel: bool = False,
+    show_overview_panel: bool = False,
     strong_contrast: bool = False,
     mobile: bool = False,
     ui_free_probe: bool = False,
@@ -386,10 +388,25 @@ def make_chat_html(
     col_img = ""
     if col_asset:
         uri, op, rend = col_asset
-        col_width = "100%" if mobile else "min(calc(720px + 6rem), 96%)"
+        if mobile:
+            col_style = (
+                "position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);"
+                "width:100%;height:100%;"
+            )
+        elif show_overview_panel:
+            # Floating Overview Panel overlays the right (~304px); reading column + chatColumn shift left together
+            col_style = (
+                "position:absolute;top:0;bottom:0;left:calc((100% - 304px) / 2);transform:translateX(-50%);"
+                "width:min(calc(720px + 6rem), calc(100% - 312px));height:100%;"
+            )
+        else:
+            col_style = (
+                "position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);"
+                "width:min(calc(720px + 6rem), 96%);height:100%;"
+            )
         col_img = (
-            f'<img src="{uri}" alt="" style="position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);'
-            f'width:{col_width};height:100%;object-fit:fill;opacity:{op};image-rendering:{rend};pointer-events:none;" />'
+            f'<img src="{uri}" alt="" style="{col_style}'
+            f'object-fit:fill;opacity:{op};image-rendering:{rend};pointer-events:none;" />'
         )
 
     veil = ""
@@ -440,6 +457,25 @@ def make_chat_html(
     </div>
   </aside>"""
 
+    overview_panel_html = ""
+    if show_overview_panel and not mobile:
+        ov_bg = hex_to_css_rgba(sidebar_bg, 0.94)
+        overview_panel_html = f"""
+    <aside style="position:absolute;top:14px;right:14px;width:276px;z-index:4;border-radius:14px;background:{ov_bg};border:1px solid {card_border};box-shadow:0 12px 34px rgba(0,0,0,0.34);backdrop-filter:blur(12px);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+      <div style="font-size:12px;font-weight:600;color:{muted_fg};padding:2px 6px;">Overview</div>
+      <div style="padding:6px 8px;border-radius:8px;background:{card_bg};border:1px solid {card_border};font-weight:500;">Review</div>
+      <div style="padding:5px 8px;color:{muted_fg};">Files</div>
+      <div style="padding:5px 8px;color:{muted_fg};">Terminal</div>
+      <div style="padding:5px 8px;color:{muted_fg};">Browser</div>
+      <div style="padding:5px 8px;color:{muted_fg};">Plugins</div>
+      <div style="border-top:1px solid {border_c};margin-top:4px;padding-top:8px;display:flex;justify-content:space-between;font-size:11.5px;color:{muted_fg};">
+        <span>Subagents</span><span>2</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:{muted_fg};">
+        <span>Background Tasks</span><span>4</span>
+      </div>
+    </aside>"""
+
     code_block = f"""
       <pre style="background:{code_bg};border:1px solid {code_border};border-radius:12px;padding:12px 14px;font-size:{'11.5px' if mobile else '12.5px'};line-height:1.55;overflow:hidden;"><code><span style="color:{syn['comment']}">// Verify wallpaper contrast on desktop &amp; mobile</span>
 <span style="color:{syn['keyword']}">export function</span> <span style="color:{syn['function']}">auditTheme</span>(slug: <span style="color:{syn['property']}">string</span>) {{
@@ -480,12 +516,14 @@ def make_chat_html(
   </main>"""
     else:
         col_pad = "24px" if not show_sidebar else "36px"
+        stream_pad = f"34px 332px 22px 28px" if show_overview_panel else f"34px {col_pad} 22px"
         main_html = f"""
   <main style="position:relative;flex:1;height:100%;overflow:hidden;display:flex;flex-direction:column;">
     {chat_img}
     {col_img}
     {veil}
-    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;padding:34px {col_pad} 22px;overflow:hidden;">
+    {overview_panel_html}
+    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;padding:{stream_pad};overflow:hidden;">
       <div style="width:min(720px, 100%);display:flex;flex-direction:column;gap:20px;flex:1;">
         <div style="align-self:flex-end;max-width:78%;padding:12px 16px;border-radius:16px;background:{card_bg};border:1px solid {card_border};font-size:14px;line-height:1.5;">
           Can you audit contrast and layout spacing across desktop, split pane, and mobile Remote?
@@ -563,10 +601,20 @@ def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
 
 
 def build_contact_sheet(entries: list[tuple[str, Path]], out_path: Path, bg_hex: str) -> None:
-    cell_w, cell_h = 640, 390
+    count = len(entries)
+    if count <= 2:
+        cols, rows = max(1, count), 1
+        cell_w, cell_h = 760, 460
+    elif count <= 6:
+        cols = 3 if count > 4 else 2
+        rows = (count + cols - 1) // cols
+        cell_w, cell_h = 640, 390
+    else:
+        cols = 4
+        rows = (count + cols - 1) // cols
+        cell_w, cell_h = 560, 340
     pad = 20
     header_h = 34
-    cols, rows = 3, 2
     canvas_w = pad + cols * (cell_w + pad)
     canvas_h = pad + rows * (cell_h + header_h + pad)
     base_rgb = parse_hex_rgb(bg_hex)
@@ -575,7 +623,7 @@ def build_contact_sheet(entries: list[tuple[str, Path]], out_path: Path, bg_hex:
     draw = ImageDraw.Draw(sheet)
     font = load_font(16)
 
-    for idx, (title, img_path) in enumerate(entries[:6]):
+    for idx, (title, img_path) in enumerate(entries):
         r, c = divmod(idx, cols)
         x = pad + c * (cell_w + pad)
         y = pad + r * (cell_h + header_h + pad)
@@ -865,6 +913,7 @@ def audit_theme_variant(
     theme_path: Path,
     out_dir: Path,
     multi_variant: bool,
+    profile: str,
     frames: bool,
     animate: bool,
     anim_duration: float,
@@ -887,71 +936,249 @@ def audit_theme_variant(
     html_dir.mkdir(parents=True, exist_ok=True)
     warnings: list[str] = []
 
-    views = [
-        (
-            f"{prefix}01-desktop-home",
-            "Desktop Home (1600x900)",
-            1600,
-            900,
-            make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
-        ),
-        (
-            f"{prefix}02-desktop-chat",
-            "Desktop Chat (1440x900)",
-            1440,
-            900,
-            make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
-        ),
-        (
-            f"{prefix}03-desktop-chat-split",
-            "Split Chat + Side Panel (1120x900)",
-            1120,
-            900,
-            make_chat_html(
-                label=label,
-                mode=mode,
-                t=tokens,
-                syn=syntax,
-                chat_asset=chat_asset,
-                col_asset=col_asset,
-                show_sidebar=False,
-                show_right_panel=True,
+    if profile == "prototype":
+        views = [
+            (
+                f"{prefix}01-desktop-home",
+                "Desktop Home (1600x900)",
+                1600,
+                900,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
             ),
-        ),
-        (
-            f"{prefix}04-desktop-chat-strong",
-            "Strong Contrast Chat (1440x900)",
-            1440,
-            900,
-            make_chat_html(
-                label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset, strong_contrast=True
+            (
+                f"{prefix}02-desktop-chat",
+                "Desktop Chat (1440x900)",
+                1440,
+                900,
+                make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
             ),
-        ),
-        (
-            f"{prefix}05-mobile-home",
-            "Mobile Remote Home (390x844)",
-            390,
-            844,
-            make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=True),
-        ),
-        (
-            f"{prefix}06-mobile-chat",
-            "Mobile Remote Chat (390x844)",
-            390,
-            844,
-            make_chat_html(
-                label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset, show_sidebar=False, mobile=True
+        ]
+        home_frame_stem = f"{prefix}01-desktop-home"
+        mobile_home_stem: str | None = None
+    elif profile == "responsive":
+        views = [
+            (
+                f"{prefix}01-ultrawide-home",
+                "Ultrawide Home (2560x1080)",
+                2560,
+                1080,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
             ),
-        ),
-    ]
+            (
+                f"{prefix}02-ultrawide-chat",
+                "Ultrawide Chat (2560x1080)",
+                2560,
+                1080,
+                make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
+            ),
+            (
+                f"{prefix}03-desktop-home",
+                "Desktop Home (1600x900)",
+                1600,
+                900,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
+            ),
+            (
+                f"{prefix}04-desktop-chat",
+                "Desktop Chat (1440x900)",
+                1440,
+                900,
+                make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
+            ),
+            (
+                f"{prefix}05-desktop-chat-overview",
+                "Overview Panel Open (1440x900)",
+                1440,
+                900,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_overview_panel=True,
+                ),
+            ),
+            (
+                f"{prefix}06-laptop-chat",
+                "Compact Laptop Chat (1280x800)",
+                1280,
+                800,
+                make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
+            ),
+            (
+                f"{prefix}07-split-chat-panel",
+                "Split Chat + Side Panel (1120x900)",
+                1120,
+                900,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_sidebar=False,
+                    show_right_panel=True,
+                ),
+            ),
+            (
+                f"{prefix}08-tablet-home",
+                "Tablet / Narrow Home (768x1024)",
+                768,
+                1024,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
+            ),
+            (
+                f"{prefix}09-tablet-chat",
+                "Tablet / Narrow Chat (768x1024)",
+                768,
+                1024,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_sidebar=False,
+                ),
+            ),
+            (
+                f"{prefix}10-desktop-chat-strong",
+                "Strong Contrast Chat (1440x900)",
+                1440,
+                900,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    strong_contrast=True,
+                ),
+            ),
+            (
+                f"{prefix}11-mobile-home",
+                "Mobile Remote Home (390x844)",
+                390,
+                844,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=True),
+            ),
+            (
+                f"{prefix}12-mobile-chat",
+                "Mobile Remote Chat (390x844)",
+                390,
+                844,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_sidebar=False,
+                    mobile=True,
+                ),
+            ),
+        ]
+        home_frame_stem = f"{prefix}03-desktop-home"
+        mobile_home_stem = f"{prefix}11-mobile-home"
+    else:
+        views = [
+            (
+                f"{prefix}01-desktop-home",
+                "Desktop Home (1600x900)",
+                1600,
+                900,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=False),
+            ),
+            (
+                f"{prefix}02-desktop-chat",
+                "Desktop Chat (1440x900)",
+                1440,
+                900,
+                make_chat_html(label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset),
+            ),
+            (
+                f"{prefix}03-desktop-chat-split",
+                "Split Chat + Side Panel (1120x900)",
+                1120,
+                900,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_sidebar=False,
+                    show_right_panel=True,
+                ),
+            ),
+            (
+                f"{prefix}04-desktop-chat-strong",
+                "Strong Contrast Chat (1440x900)",
+                1440,
+                900,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    strong_contrast=True,
+                ),
+            ),
+            (
+                f"{prefix}05-mobile-home",
+                "Mobile Remote Home (390x844)",
+                390,
+                844,
+                make_home_html(label=label, mode=mode, t=tokens, home_asset=home_asset, mobile=True),
+            ),
+            (
+                f"{prefix}06-mobile-chat",
+                "Mobile Remote Chat (390x844)",
+                390,
+                844,
+                make_chat_html(
+                    label=label,
+                    mode=mode,
+                    t=tokens,
+                    syn=syntax,
+                    chat_asset=chat_asset,
+                    col_asset=col_asset,
+                    show_sidebar=False,
+                    mobile=True,
+                ),
+            ),
+        ]
+        home_frame_stem = f"{prefix}01-desktop-home"
+        mobile_home_stem = f"{prefix}05-mobile-home"
 
-    print(f"Rendering {slug}/{theme_path.name} ({mode}) -> {out_dir}")
-    rendered: list[tuple[str, Path]] = []
-    for stem, title, w, h, doc in views:
+    print(f"Rendering {slug}/{theme_path.name} ({mode}, profile={profile}) -> {out_dir}")
+
+    def render_view(idx_view: tuple[int, tuple[str, str, int, int, str]]) -> tuple[int, str, Path, int, int]:
+        idx, (stem, title, w, h, doc) = idx_view
         hp = html_dir / f"{stem}.html"
         op = out_dir / f"{stem}.png"
         hp.write_text(doc, encoding="utf-8")
         render_html(browser=browser, html_path=hp, out_png=op, width=w, height=h)
+        return idx, title, op, w, h
+
+    rendered_indexed: list[tuple[int, str, Path, int, int]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(render_view, iv) for iv in enumerate(views)]
+        for fut in concurrent.futures.as_completed(futs):
+            rendered_indexed.append(fut.result())
+    rendered_indexed.sort(key=lambda item: item[0])
+
+    rendered: list[tuple[str, Path]] = []
+    for _, title, op, w, h in rendered_indexed:
         rendered.append((title, op))
         print(f"  saved {op.name} ({w}x{h})")
 
@@ -960,64 +1187,107 @@ def audit_theme_variant(
     print(f"  saved {contact_path.name}")
 
     # UI-free backdrop probes for reading-zone contrast and noise audit
-    probe_desk_html = html_dir / f"{prefix}_probe-chat-desktop.html"
-    probe_desk_png = out_dir / f"{prefix}_probe-chat-desktop.png"
-    probe_desk_html.write_text(
-        make_chat_html(
-            label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset, ui_free_probe=True
+    probe_specs: list[tuple[str, str, int, int, tuple[float, float, float, float], dict[str, Any]]] = [
+        (
+            "desk",
+            "Desktop  chat reading zone",
+            1440,
+            900,
+            (0.28, 0.14, 0.72, 0.78),
+            {},
         ),
-        encoding="utf-8",
-    )
-    render_html(browser=browser, html_path=probe_desk_html, out_png=probe_desk_png, width=1440, height=900)
+    ]
+    if profile == "responsive":
+        probe_specs.extend(
+            [
+                (
+                    "overview",
+                    "Overview chat reading zone",
+                    1204,
+                    900,
+                    (0.08, 0.14, 0.67, 0.78),
+                    {"show_overview_panel": True},
+                ),
+                (
+                    "tablet",
+                    "Tablet   chat reading zone",
+                    768,
+                    1024,
+                    (0.08, 0.14, 0.92, 0.76),
+                    {},
+                ),
+            ]
+        )
+    if profile in ("standard", "responsive"):
+        probe_specs.append(
+            (
+                "mob",
+                "Mobile   chat reading zone",
+                390,
+                844,
+                (0.06, 0.14, 0.94, 0.72),
+                {"mobile": True},
+            )
+        )
 
-    probe_mob_html = html_dir / f"{prefix}_probe-chat-mobile.html"
-    probe_mob_png = out_dir / f"{prefix}_probe-chat-mobile.png"
-    probe_mob_html.write_text(
-        make_chat_html(
-            label=label, mode=mode, t=tokens, syn=syntax, chat_asset=chat_asset, col_asset=col_asset, mobile=True, ui_free_probe=True
-        ),
-        encoding="utf-8",
-    )
-    render_html(browser=browser, html_path=probe_mob_html, out_png=probe_mob_png, width=390, height=844)
+    probe_pngs: list[Path] = []
 
-    desk_stats = analyze_reading_zone(probe_desk_png, tokens["foreground"], mode, (0.28, 0.14, 0.72, 0.78))
-    mob_stats = analyze_reading_zone(probe_mob_png, tokens["foreground"], mode, (0.06, 0.14, 0.94, 0.72))
-    hero_stats = analyze_mobile_hero(out_dir / f"{prefix}05-mobile-home.png")
+    def run_probe(spec: tuple[str, str, int, int, tuple[float, float, float, float], dict[str, Any]]) -> tuple[str, str, dict[str, float], Path]:
+        key, desc, pw, ph, box, kwargs = spec
+        p_html = html_dir / f"{prefix}_probe-chat-{key}.html"
+        p_png = out_dir / f"{prefix}_probe-chat-{key}.png"
+        p_html.write_text(
+            make_chat_html(
+                label=label,
+                mode=mode,
+                t=tokens,
+                syn=syntax,
+                chat_asset=chat_asset,
+                col_asset=col_asset,
+                ui_free_probe=True,
+                **kwargs,
+            ),
+            encoding="utf-8",
+        )
+        render_html(browser=browser, html_path=p_html, out_png=p_png, width=pw, height=ph)
+        stats = analyze_reading_zone(p_png, tokens["foreground"], mode, box)
+        return key, desc, stats, p_png
+
+    probe_results: dict[str, tuple[str, dict[str, float], Path]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(run_probe, spec) for spec in probe_specs]
+        for fut in concurrent.futures.as_completed(futs):
+            key, desc, stats, p_png = fut.result()
+            probe_results[key] = (desc, stats, p_png)
+            probe_pngs.append(p_png)
 
     print("\n  Visual metrics:")
-    print(
-        f"    Desktop chat reading zone: avgContrast={desk_stats['avg_contrast']:.2f}:1, "
-        f"worstContrast(p95/p05)={desk_stats['worst_contrast']:.2f}:1, noiseStd={desk_stats['std_lum']:.4f}"
-    )
-    print(
-        f"    Mobile  chat reading zone: avgContrast={mob_stats['avg_contrast']:.2f}:1, "
-        f"worstContrast(p95/p05)={mob_stats['worst_contrast']:.2f}:1, noiseStd={mob_stats['std_lum']:.4f}"
-    )
-    print(
-        f"    Mobile  home hero (y 6-42%): avgLum={hero_stats['avg_lum']:.4f}, detailStd={hero_stats['std_lum']:.4f}"
-    )
+    for key, _, _, _, _, _ in probe_specs:
+        desc, stats, _ = probe_results[key]
+        print(
+            f"    {desc}: avgContrast={stats['avg_contrast']:.2f}:1, "
+            f"worstContrast(p95/p05)={stats['worst_contrast']:.2f}:1, noiseStd={stats['std_lum']:.4f}"
+        )
+        label_short = desc.strip()
+        if stats["worst_contrast"] < 4.5:
+            warnings.append(
+                f"[{slug}/{theme_id}] {label_short} worst-case contrast is {stats['worst_contrast']:.2f}:1 (< 4.5:1)"
+            )
+        if stats["std_lum"] > 0.045:
+            warnings.append(
+                f"[{slug}/{theme_id}] {label_short} noiseStd={stats['std_lum']:.4f} is high (> 0.045); center may distract prose"
+            )
 
-    if desk_stats["worst_contrast"] < 4.5:
-        warnings.append(
-            f"[{slug}/{theme_id}] Desktop chat worst-case contrast is {desk_stats['worst_contrast']:.2f}:1 (< 4.5:1)"
-        )
-    if mob_stats["worst_contrast"] < 4.5:
-        warnings.append(
-            f"[{slug}/{theme_id}] Mobile chat worst-case contrast is {mob_stats['worst_contrast']:.2f}:1 (< 4.5:1)"
-        )
-    if desk_stats["std_lum"] > 0.045:
-        warnings.append(
-            f"[{slug}/{theme_id}] Desktop chat backdrop noiseStd={desk_stats['std_lum']:.4f} is high (> 0.045); center may distract prose"
-        )
-    if mob_stats["std_lum"] > 0.045:
-        warnings.append(
-            f"[{slug}/{theme_id}] Mobile chat backdrop noiseStd={mob_stats['std_lum']:.4f} is high (> 0.045); center may distract prose"
+    if mobile_home_stem:
+        hero_stats = analyze_mobile_hero(out_dir / f"{mobile_home_stem}.png")
+        print(
+            f"    Mobile   home hero (y 6-42%): avgLum={hero_stats['avg_lum']:.4f}, detailStd={hero_stats['std_lum']:.4f}"
         )
 
     if frames and home_asset and wallpapers.get("home", {}).get("src", "").lower().endswith(".svg"):
         f0 = out_dir / f"{prefix}frame-t0.png"
         f1 = out_dir / f"{prefix}frame-t1.png"
-        home_html = html_dir / f"{prefix}01-desktop-home.html"
+        home_html = html_dir / f"{home_frame_stem}.html"
         render_html(browser=browser, html_path=home_html, out_png=f0, width=800, height=450, virtual_time_ms=500)
         render_html(browser=browser, html_path=home_html, out_png=f1, width=800, height=450, virtual_time_ms=4500)
         im0 = Image.open(f0).convert("RGB")
@@ -1061,18 +1331,26 @@ def audit_theme_variant(
 
     if not keep_html:
         shutil.rmtree(html_dir, ignore_errors=True)
-        probe_desk_png.unlink(missing_ok=True)
-        probe_mob_png.unlink(missing_ok=True)
+        for p_png in probe_pngs:
+            p_png.unlink(missing_ok=True)
 
     return warnings
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Render Antigravity 2.0 desktop, split-pane, and mobile Remote previews for visual auditing."
+        description="Render Antigravity 2.0 desktop, Overview Panel, split-pane, tablet, and mobile Remote previews for visual auditing."
     )
-    parser.add_argument("slug", nargs="?", help="Theme slug under themes/<slug>/")
+    parser.add_argument("slug", nargs="?", help="Theme slug under themes/<slug>/ (or .tmp/proto/<slug>/ with --proto)")
     parser.add_argument("--all", action="store_true", help="Render all themes in themes/")
+    parser.add_argument(
+        "--profile",
+        choices=["prototype", "standard", "responsive"],
+        default="standard",
+        help="Viewport matrix profile: prototype (2 fast desktop views), standard (6 views, default), responsive (12 fluid views incl. Overview Panel)",
+    )
+    parser.add_argument("--proto", action="store_true", help="Load theme from gitignored prototype sandbox .tmp/proto/<slug>/")
+    parser.add_argument("--plugin-dir", type=Path, help="Explicit plugin directory path (overrides themes/<slug>/)")
     parser.add_argument("--frames", action="store_true", help="Capture t=0.5s and t=4.5s SVG animation frames")
     parser.add_argument("--animate", action="store_true", help="Deterministically scrub animated SVG Home wallpaper into MP4 + 4x2 filmstrip PNG")
     parser.add_argument("--anim-duration", type=float, default=6.0, help="Seconds of animation to sample with --animate (default: 6.0)")
@@ -1082,19 +1360,36 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, help="Custom output directory (defaults to .tmp/visual-audit/<slug>)")
     args = parser.parse_args()
 
-    if not args.all and not args.slug:
-        parser.error("Provide a theme <slug> or --all.")
+    if not args.all and not args.slug and not args.plugin_dir:
+        parser.error("Provide a theme <slug>, --plugin-dir, or --all.")
+    if args.all and (args.proto or args.plugin_dir):
+        parser.error("Do not combine --all with --proto or --plugin-dir.")
 
     browser = find_browser()
-    slugs = (
-        sorted(p.name for p in THEMES_DIR.iterdir() if p.is_dir())
-        if args.all
-        else [args.slug]
-    )
+
+    targets: list[tuple[str, Path, Path]] = []
+    if args.plugin_dir:
+        pdir = args.plugin_dir.resolve()
+        slug = args.slug or pdir.name
+        out_dir = args.output_dir or (DEFAULT_AUDIT_ROOT / slug)
+        targets.append((slug, pdir, out_dir))
+    elif args.proto:
+        slug = args.slug
+        pdir = PROTO_ROOT / slug
+        out_dir = args.output_dir or (DEFAULT_AUDIT_ROOT / f"{slug}-proto")
+        targets.append((slug, pdir, out_dir))
+    elif args.all:
+        for p in sorted(THEMES_DIR.iterdir()):
+            if p.is_dir():
+                targets.append((p.name, p, DEFAULT_AUDIT_ROOT / p.name))
+    else:
+        slug = args.slug
+        pdir = THEMES_DIR / slug
+        out_dir = args.output_dir or (DEFAULT_AUDIT_ROOT / slug)
+        targets.append((slug, pdir, out_dir))
 
     all_warnings: list[str] = []
-    for slug in slugs:
-        plugin_dir = THEMES_DIR / slug
+    for slug, plugin_dir, out_dir in targets:
         if not plugin_dir.is_dir():
             print(f"ERROR: Theme directory not found: {plugin_dir}", file=sys.stderr)
             return 1
@@ -1102,7 +1397,6 @@ def main() -> int:
         if not theme_files:
             print(f"ERROR: No theme JSON files found in {plugin_dir / 'themes'}", file=sys.stderr)
             return 1
-        out_dir = args.output_dir if (args.output_dir and not args.all) else DEFAULT_AUDIT_ROOT / slug
         out_dir.mkdir(parents=True, exist_ok=True)
         multi = len(theme_files) > 1
         for tf in theme_files:
@@ -1114,6 +1408,7 @@ def main() -> int:
                     theme_path=tf,
                     out_dir=out_dir,
                     multi_variant=multi,
+                    profile=args.profile,
                     frames=args.frames,
                     animate=args.animate,
                     anim_duration=args.anim_duration,

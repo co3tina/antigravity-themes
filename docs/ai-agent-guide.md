@@ -124,7 +124,7 @@ Plugins declaring any of these labels for the matching mode are silently ignored
   - `72%`: `7%` opacity
   - `85–100%`: `0%` opacity
   - *Design tip:* Place key visual subjects in the upper 55% of the `viewBox`.
-- **`wallpapers.chat`:** covers the full conversation pane (`object-cover`, centered). Aspect ratio swings widely from ultra-wide landscape to narrow portrait when sidebars/panels open, so keep focal objects subtle and away from hard edges. Assistant prose, thinking rows, and tool rows sit directly over the wallpaper with **no opaque bubble**; fenced code blocks use translucent `bg-muted` (~4% tint). Keep the center dark/calm (or bright/calm in light mode).
+- **`wallpapers.chat`:** covers the full conversation pane (`object-cover`, centered). Aspect ratio swings widely from ultra-wide landscape to narrow portrait when sidebars/panels open, so keep focal objects subtle and away from hard edges. Assistant prose, thinking rows, and tool rows sit directly over the wallpaper with **no opaque bubble**; fenced code blocks use translucent `bg-muted` (~4% tint). Keep the center dark/calm (or bright/calm in light mode). **Floating `Toggle Overview Panel` quirk:** clicking `Toggle Overview Panel` opens a floating panel on the right (`~280px`) and shifts the reading column + `chatColumn` **left** while `wallpapers.chat` remains full-width centered (it cannot detect the floating toggle). Keep the mid-left zone of `chat.svg` calm/low-contrast and rely on `chatColumn`'s moving 19-stop smoothstep `reading-scrim` to protect shifted prose.
 - **`wallpapers.chatColumn`:** layered above `chat`, anchored to the reading column (`3rem` wider than text on each side). SVGs render with `object-fill`, so use **nested `<svg>` anchors pinned to the left and right edges** to prevent horizontal stretching of decorative motifs.
 - **Mobile & narrow-viewport safe-zone:** Because `home` and `chat` render with `object-cover` centered, portrait/mobile screens (`9:16`) crop far left and right edges (on a `1600×900` canvas, roughly only the central third `x ≈ 550–1050` remains visible). Keep at least one focal subject or ambient anchor inside this central safe-zone so mobile views still look intentional, and consider `@media` rules in `chatColumn` SVGs so outer margin motifs stay subtle or scale gracefully on very narrow panes.
 - **SVG `transform` attribute vs. CSS `transform` animation:** Never place an SVG `transform="..."` attribute and a CSS `transform` animation on the same `<g>` element — CSS `transform` overrides the SVG attribute and snaps elements to `(0, 0)`. Instead, wrap a static positioning `<g transform="...">` around an inner animated `<g class="...">`.
@@ -255,26 +255,25 @@ Antigravity renders SVGs in Chromium *secure image mode* (`<img src="data:image/
 Never ship wallpaper changes blind. Run the local Chromium visual harness (uses system Chromium + Pillow + `ffmpeg` — zero extra npm/Playwright installs):
 
 ```bash
-python3 scripts/visual-test.py <slug>
-python3 scripts/visual-test.py <slug> --animate   # deterministic CSS scrubbing -> MP4 + 4x2 filmstrip PNG
+python3 scripts/visual-test.py <slug>                                # standard 6-view audit (default)
+python3 scripts/visual-test.py <slug> --profile prototype --proto    # fast 2-view desktop audit on .tmp/proto/<slug>/
+python3 scripts/visual-test.py <slug> --profile responsive           # full 12-view fluid matrix (incl. Overview Panel, Ultrawide, Laptop, Tablet)
+python3 scripts/visual-test.py <slug> --animate                      # deterministic CSS scrubbing -> MP4 + 4x2 filmstrip PNG
 python3 scripts/visual-test.py <slug> --animate --anim-surface both  # records home + chat MP4 & filmstrips
 ```
 
+> **Workspace skills:** Use [`.agents/skills/theme-prototype/SKILL.md`](../.agents/skills/theme-prototype/SKILL.md) for fast desktop visual exploration (with isolated `.tmp/proto/<slug>/` sandboxes and `@media` preservation snapshots) and [`.agents/skills/theme-responsive/SKILL.md`](../.agents/skills/theme-responsive/SKILL.md) for upgrading any theme across all 12 responsive views and `Toggle Overview Panel`.
+
 `--animate` deterministically pauses and shifts CSS `animation-delay` inside the SVG `<style>` block (working around headless Chromium's `--virtual-time-budget` not reliably advancing animations inside `<img src="data:image/svg+xml,...">`), captures frames in parallel, encodes `animation-home.mp4` via `ffmpeg`, builds `animation-home-filmstrip.png` (`4×2` timestamped grid), and logs `meanFrameDiff` / `maxFrameDiff` motion metrics (warning if `maxFrameDiff < 0.05`).
 
-Outputs are saved strictly to gitignored `.tmp/visual-audit/<slug>/`:
+Outputs are saved strictly to gitignored `.tmp/visual-audit/<slug>/` (or `<slug>-proto/` with `--proto`):
 
-| File | Viewport | Purpose |
-| :--- | :---: | :--- |
-| `01-desktop-home.png` | `1600×900` | `home` wallpaper, fade mask, frosted greeting pill, composer |
-| `02-desktop-chat.png` | `1440×900` | `chat` + `chatColumn`, unbubbled prose, code syntax block, chips |
-| `03-desktop-chat-split.png` | `1120×900` | Conversation pane next to an open **320px right side panel** (verifies zero vertical clipping of `chatColumn` + `@media` behavior) |
-| `04-desktop-chat-strong.png` | `1440×900` | Strong Contrast mode (`55% background` veil + `*Strong` tokens) |
-| `05-mobile-home.png` | `390×844` | **Antigravity Remote** portrait Home crop & thumb-zone composer |
-| `06-mobile-chat.png` | `390×844` | **Antigravity Remote** portrait Chat stream + Approval card |
-| `contact-sheet.png` | 2×3 grid | Single overview image for fast AI visual inspection via `read_file` |
-| `animation-home.mp4` | `960×540` | Real-time encoded MP4 of animated SVG Home wallpaper (with `--animate`) |
-| `animation-home-filmstrip.png` | 4×2 grid | Timestamped 8-frame strip for quick motion review via `read_file` (with `--animate`) |
+| Profile | Views & Probes | Purpose |
+| :--- | :--- | :--- |
+| `prototype` | `01-desktop-home` (`1600×900`), `02-desktop-chat` (`1440×900`), `2×1` `contact-sheet.png` + Desktop contrast probe | Rapid ~2–3 s desktop aesthetic iteration without mobile/tablet/doc overhead |
+| `standard` *(default)* | 6 views (`01-desktop-home`, `02-desktop-chat`, `03-desktop-chat-split`, `04-desktop-chat-strong`, `05-mobile-home`, `06-mobile-chat`), `3×2` `contact-sheet.png` + Desktop & Mobile probes | Fast everyday verification across desktop, split pane, Strong Contrast, and Mobile Remote |
+| `responsive` | 12 views: Ultrawide Home/Chat (`2560×1080`), Desktop Home/Chat (`1600×900` / `1440×900`), **Overview Panel Open (`1440×900`, shifted-left column)**, Compact Laptop (`1280×800`), Split + Side Panel (`1120×900`), Tablet Home/Chat (`768×1024`), Strong Contrast (`1440×900`), Mobile Remote Home/Chat (`390×844`), `4×3` `contact-sheet.png` + 4 reading-zone probes (Desktop, **Overview**, Tablet, Mobile) | Complete fluid responsiveness audit from Ultrawide to Antigravity Remote phones |
+| `--animate` | `animation-home.mp4` (`960×540`) + `animation-home-filmstrip.png` (`4×2` grid) (plus `chat` when `--anim-surface both`) | Real-time motion & articulation review via `read_file` |
 
 The script also probes UI-free chat backdrops to measure **worst-case reading-zone contrast** (`p95` luminance in dark mode / `p05` in light mode) and **visual noise (`std_lum`)**, warning if prose legibility drops below `4.5:1` or the center is too busy.
 
