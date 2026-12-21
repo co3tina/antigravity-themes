@@ -14,6 +14,7 @@ Because `home` and `chat` render with `object-fit: cover; object-position: cente
 | **Desktop 16:9** | `1600×900` | `1.78` (`16:9`) | Full canvas `x: 0–1600, y: 0–900` | `x: 80–1520, y: 36–460` |
 | **Desktop Chat Pane** | `1204×900` (`1440` minus sidebar) | `1.34` | `x: 198–1402` (`75%`) | Outer wings: `x: 220–420` & `1180–1380` |
 | **Compact Laptop Chat** | `1044×800` (`1280` minus sidebar) | `1.31` | `x: 214–1386` (`73%`) | Outer wings narrow (~`150px` each side) |
+| **Tiled / Near-Square Chat** | `1150×1020` (tiled beside IDE, no sidebar) | `1.13` | `x: 292–1308` (`64%`; on `1600×1000`: `x: 235–1365`) | **Width `> 960px`!** Use `@media (max-aspect-ratio: 6/5)` to hide `.wide-only` and show unclipped `.compact-only` corner accents inside `x: 340–1260` |
 | **Docked Split Pane** | `800×900` (`1120` minus `320px` panel) | `0.89` | `x: 400–1200` (`50%`) | Prose fills ~`90%` width — hide `.wide-only` |
 | **Tablet Portrait** | `768×1024` | `0.75` | `x: 462–1138` (`42%`) | `x: 500–1100, y: 48–380` |
 | **Antigravity Remote** | `390×844` | `0.46` (`9:19.5`) | `x: 592–1008` (`26%`) | **`x: 630–970, y: 48–340`** |
@@ -55,9 +56,10 @@ Place inside `<style>` of a **viewport-less root `<svg width="100%" height="100%
 
 ```css
 /* Base: Desktop (1200px - 1999px) */
-.mobile-only { display: none; }
-.wing-outer  { opacity: 1; }
-.wide-only   { opacity: 1; }
+.mobile-only  { display: none; }
+.compact-only { display: none; }
+.wing-outer   { opacity: 1; }
+.wide-only    { opacity: 1; }
 
 /* Ultrawide monitors (21:9): gently recenter tall hero scenes if needed */
 @media (min-aspect-ratio: 2/1) {
@@ -66,12 +68,24 @@ Place inside `<style>` of a **viewport-less root `<svg width="100%" height="100%
 
 /* Compact laptops (e.g. 1280x800 chat pane ~1044px): soften outer flanks */
 @media (max-width: 1120px) {
-  .wing-outer { opacity: 0.62; }
+  .wing-outer { opacity: 0.68; }
 }
 
-/* Docked split pane (800x900) and narrower: clear wide flanking art */
-@media (max-width: 960px) {
-  .wide-only { display: none; }
+/* Zero-gap 3-tier cascade (Wide > 1.20 -> Compact 0.92..1.20 -> Portrait/Mobile <= 0.92 or <= 640px) */
+/* Tier 2: Tiled / near-square desktop windows (e.g. 1150x1020 beside an IDE, width > 960px!):
+   object-fit: cover crops ~15% off each edge at aspect <= 1.20 and slices wide flank motifs.
+   Switch cleanly to unclipped compact corner framing! */
+@media (max-aspect-ratio: 6/5) {
+  .wide-only    { display: none; }
+  .compact-only { display: inline; }
+}
+
+/* Tier 3: Narrow tiled windows, docked split panes (800x900), tablets (768x1024), and phones (<= 640px):
+   Hand off directly to serene portrait/mobile corner framing so there is ZERO empty dead zone between breakpoints. */
+@media (max-aspect-ratio: 92/100), (max-width: 640px) {
+  .wide-only    { display: none; }
+  .compact-only { display: none; }
+  .mobile-only  { display: inline; }
 }
 
 /* Tablet / narrow column (768x1024): hide chatColumn margin bokeh */

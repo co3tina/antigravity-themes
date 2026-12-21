@@ -56,10 +56,11 @@ Instead of a single abrupt desktop/mobile cliff, transition peripheral scenery s
 
 1. **Ultrawide (`>= 2000px` / `min-aspect-ratio: 2/1`):** Ensure `object-cover` vertical cropping keeps the `home` focal subject comfortably inside the visible band (`y: 60–440` on `1600×900`) and outer `chat` flanks remain balanced.
 2. **Desktop (`1200–1999px`):** Full flanking atmosphere, anchored cleanly inside the desktop conversation pane (`x ≈ 150–1260` on `1600×900` to account for the `~236px` left sidebar).
-3. **Compact Laptop (`960–1199px`):** Gently dim or slim outer `.wing-outer` motifs (`opacity: 0.65`) so they frame tighter panes without crowding the `720px` prose column.
-4. **Docked Split Pane (`760–959px`):** Hide wide flank flora/creatures (`.wide-only { display: none; }`) while keeping the full serene `chatColumn` reading cushion (`@media (max-width: 640px)` — **never** `orientation: portrait` — for cushion softening so `800×900` desktop split panes stay crisp).
-5. **Tablet / Narrow (`641–759px`):** Hide `chatColumn` margin accents (`.col-ambient { display: none; }`) and keep `home` centered cleanly above the greeting pill.
-6. **Antigravity Remote Mobile (`<= 640px`, `390×844`):**
+3. **Compact Laptop (`960–1199px`, aspect `> 1.20`):** Gently dim or slim outer `.wing-outer` motifs (`opacity: 0.65–0.85`) so they frame tighter panes without crowding the `720px` prose column.
+4. **Tiled / Near-Square Desktop (`aspect-ratio: 0.90–1.20`, e.g., `~1150×1020` half-screen tiled beside an editor):** Even when CSS width exceeds `960px`, `object-fit: cover` crops ~15% off each side of a `16:10` `chat.svg` and slices wide flank subjects right along the window borders. Gate wide flanks with `@media (max-aspect-ratio: 6/5)` (`<= 1.20`) and swap cleanly to a subtle, unclipped `.compact-only` (mobile-inspired corner) composition inside the visible band.
+5. **Docked Split Pane (`760–959px` / `aspect <= 0.90`):** Hide wide flank flora/creatures (`.wide-only { display: none; }`) while keeping the full serene `chatColumn` reading cushion (`@media (max-width: 640px)` — **never** `orientation: portrait` — for cushion softening so `800×900` desktop split panes stay crisp).
+6. **Tablet / Narrow (`641–759px`):** Hide `chatColumn` margin accents (`.col-ambient { display: none; }`) and keep `home` centered cleanly above the greeting pill.
+7. **Antigravity Remote Mobile (`<= 640px`, `390×844`):**
    - `home`: one complete, unclipped centerpiece inside **`x: 630–970, y: 48–340`**; calm dark/matched thumb-zone below `y > 48%`.
    - `chat`: dedicated OLED-friendly `.mobile-only` layer (subtle corner accents only) + softened `.reading-veil` (`opacity: 0.44`) so prose stays effortlessly legible edge-to-edge (`x: 6–94%`).
 

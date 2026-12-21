@@ -1,0 +1,62 @@
+{
+  "id": "kelp-drift",
+  "label": "Kelp Drift",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0b161b",
+    "foreground": "#dce7e5",
+    "primary": "#63b8b4",
+    "primaryForeground": "#081719",
+    "codeForeground": "#9ad4cc",
+    "sidebar": "#081115",
+    "sidebarStrong": "#060d11",
+    "card": "#122127",
+    "cardStrong": "#172a31",
+    "homeGlow": "#e2c68d1c",
+    "border": "#63b8b422",
+    "borderStrong": "#9ad4cc3e",
+    "cardBorder": "#63b8b42a",
+    "cardBorderStrong": "#9ad4cc48",
+    "link": "#78cbc4",
+    "success": "#7bc99f",
+    "warning": "#e2c68d",
+    "error": "#e28b87"
+  },
+  "syntax": {
+    "comment": "#78969b",
+    "punctuation": "#8da8ad",
+    "property": "#94c3d6",
+    "deleted": "#e28b87",
+    "inserted": "#7bc99f",
+    "tag": "#df8e86",
+    "constant": "#c3a8d8",
+    "number": "#e0b87c",
+    "string": "#84cca3",
+    "attrName": "#a3d6cf",
+    "builtin": "#7fc9c8",
+    "operator": "#8ec0cc",
+    "variable": "#dce7e5",
+    "attrValue": "#84cca3",
+    "keyword": "#d9b682",
+    "function": "#6bc4be",
+    "className": "#8ed4cf",
+    "regex": "#e2c68d"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home.svg",
+      "rendering": "auto",
+      "opacity": 0.96
+    },
+    "chat": {
+      "src": "assets/chat.svg",
+      "rendering": "auto",
+      "opacity": 0.66
+    },
+    "chatColumn": {
+      "src": "assets/chat-column.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <!-- 19-stop smoothstep horizontal cushion with flat 0..2% / 98..100% outer buffers for zero seam -->
+    <linearGradient id="reading-scrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b161b" stop-opacity="0"/>
+      <stop offset="2%" stop-color="#0b161b" stop-opacity="0"/>
+      <stop offset="5%" stop-color="#0b161b" stop-opacity="0.015"/>
+      <stop offset="9%" stop-color="#0b161b" stop-opacity="0.060"/>
+      <stop offset="14%" stop-color="#0b161b" stop-opacity="0.155"/>
+      <stop offset="19%" stop-color="#0b161b" stop-opacity="0.315"/>
+      <stop offset="24%" stop-color="#0b161b" stop-opacity="0.505"/>
+      <stop offset="29%" stop-color="#0b161b" stop-opacity="0.655"/>
+      <stop offset="34%" stop-color="#0b161b" stop-opacity="0.745"/>
+      <stop offset="50%" stop-color="#0b161b" stop-opacity="0.780"/>
+      <stop offset="66%" stop-color="#0b161b" stop-opacity="0.745"/>
+      <stop offset="71%" stop-color="#0b161b" stop-opacity="0.655"/>
+      <stop offset="76%" stop-color="#0b161b" stop-opacity="0.505"/>
+      <stop offset="81%" stop-color="#0b161b" stop-opacity="0.315"/>
+      <stop offset="86%" stop-color="#0b161b" stop-opacity="0.155"/>
+      <stop offset="91%" stop-color="#0b161b" stop-opacity="0.060"/>
+      <stop offset="95%" stop-color="#0b161b" stop-opacity="0.015"/>
+      <stop offset="98%" stop-color="#0b161b" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b161b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .reading-veil { opacity: 1; }
+    /* Soften strictly on narrow phones (never orientation: portrait) so 800x900 split panes stay serene */
+    @media (max-width: 640px) {
+      .reading-veil { opacity: 0.48; }
+    }
+  </style>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 1000" preserveAspectRatio="none">
+    <rect class="reading-veil" x="0" y="0" width="1400" height="1000" fill="url(#reading-scrim)"/>
+  </svg>
+</svg>
