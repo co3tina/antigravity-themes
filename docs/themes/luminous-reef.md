@@ -14,17 +14,23 @@ A living, photorealistic bioluminescent coral reef dark theme built on deep velv
 
 ![Luminous Reef Palette & Syntax Preview](../../previews/luminous-reef/palette.svg)
 
-> **Screenshots & GIF coming soon:** Place `home.png`, `chat-empty.png`, `chat.png`, and `preview.gif` (or `preview.webp`) in `previews/luminous-reef/` — or drop raw captures into `.tmp/` and ask an AI agent to optimize and publish them following [docs/preview-capture-guide.md](../preview-capture-guide.md), then uncomment the gallery block below.
-
-<!--
 ### Animated Preview
-![Luminous Reef Animated Preview](../../previews/luminous-reef/preview.gif)
 
-### Screenshots
-| Home View | Empty Chat | Chat with Text & Code |
-| :---: | :---: | :---: |
-| ![Luminous Reef Home](../../previews/luminous-reef/home.png) | ![Luminous Reef Empty Chat](../../previews/luminous-reef/chat-empty.png) | ![Luminous Reef Chat](../../previews/luminous-reef/chat.png) |
--->
+![Luminous Reef Animated Home Preview](../../previews/luminous-reef/preview.webp)
+
+### Desktop Screenshots
+
+| Home View | Chat with Text, Code & Side Panel |
+| :---: | :---: |
+| ![Luminous Reef Home](../../previews/luminous-reef/home.webp) | ![Luminous Reef Chat](../../previews/luminous-reef/chat.webp) |
+
+### Mobile Preview (Antigravity Remote)
+
+<p align="center">
+  <img src="../../previews/luminous-reef/mobile.webp" alt="Luminous Reef Antigravity Remote mobile view" width="280" />
+</p>
+
+> *Preview assets are optimized as modern WebP (`cwebp -sharp_yuv` and `img2webp -min_size`): `home.webp` (31 KiB), `chat.webp` (87 KiB), `mobile.webp` (73 KiB), and `preview.webp` (743 KiB, 12 fps loop) — **934 KiB total**.*
 
 ---
 

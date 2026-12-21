@@ -16,7 +16,7 @@ This file is the single source of truth for AI coding agents working in this rep
 - **One plugin per theme:** Each theme lives in its own standalone Google Antigravity plugin directory at `themes/<slug>/` (lowercase kebab-case).
 - **Clean plugin bundles:** Store ONLY runtime Antigravity files inside `themes/<slug>/` (`plugin.json`, `themes/<id>.json`, optional `assets/`). **Never** place preview PNGs, GIFs, or documentation inside `themes/<slug>/`.
 - **Previews & docs live separately:**
-  - `previews/<slug>/palette.svg` (auto-generated) plus optional `home.png`, `chat-empty.png`, `chat.png`, `preview.gif` / `preview.webp`.
+  - `previews/<slug>/palette.svg` (auto-generated) plus optional `home.webp` (`home.png`), `chat-empty.webp` (`chat-empty.png`), `chat.webp` (`chat.png`), `mobile.webp`, `preview.webp` (preferred) / `preview.gif`.
   - `docs/themes/<slug>.md` (created from `docs/themes/_template.md`).
 - **Safety guardrails:**
   - Never hand-edit `~/.gemini/config/config.json`.
@@ -81,9 +81,10 @@ When asked to improve, polish, fix, or expand a theme in `themes/<slug>/`:
 When raw screenshots or screen recordings are placed in `.tmp/` (gitignored):
 
 1. **Inspect & privacy-check:** List `.tmp/` and visually inspect image files to confirm no private emails, API keys, tokens, or personal workspace paths are visible. Stop and flag the user if anything sensitive appears.
-2. **Optimize into `previews/<slug>/`:** Crop/resize/compress using available tools (`ffmpeg`, `magick` / `optipng`, or Python):
-   - Screenshots (`home.png`, `chat-empty.png`, `chat.png`): 1280–1600px wide, target `< 1 MiB` each.
-   - Animated loops (`preview.gif` target `2–5 MiB` via two-pass `palettegen`/`paletteuse`, or `preview.webp` target `1–3 MiB`).
+2. **Optimize into `previews/<slug>/`:** Prefer modern **WebP** (strips metadata, preserves dark gradients, ~90% smaller than PNG):
+   - Desktop screenshots (`home.webp`, `chat-empty.webp`, `chat.webp`): `cwebp -q 82..84 -m 6 -sharp_yuv -resize 1280 0` (target `< 180 KiB` each; PNG fallback `< 1 MiB`).
+   - Mobile Remote screenshot (`mobile.webp`): `cwebp -q 80 -m 6 -sharp_yuv -resize 540 0` (target `< 120 KiB`).
+   - Animated loops (`preview.webp`, preferred): `ffmpeg` frames + `img2webp -loop 0 -min_size -mixed -d 83 -q 68 -m 6` (~`0.5–1.5 MiB`, far smaller and cleaner than GIF). Legacy GIF fallback (`preview.gif`) target `2–5 MiB` via two-pass `palettegen`/`paletteuse`.
    - Do **not** modify `.tmp/` originals unless asked, and never force-add `.tmp/` to Git.
 3. **Wire into docs & validate:** Uncomment or add the preview links in `docs/themes/<slug>.md` (and `README.md` if appropriate), then run the verification checklist below.
 
