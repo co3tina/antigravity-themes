@@ -29,7 +29,9 @@ We follow a clean GitHub promotion model:
    ```
 4. Copy `docs/themes/_template.md` to `docs/themes/<slug>.md` and fill in the details.
 5. Add a row for your theme to the **Theme Gallery** table in [README.md](./README.md).
-6. *(Optional)* Capture real screenshots (`home.png`, `chat.png`) and a short animated preview (`preview.gif` or `preview.webp`) into `previews/<slug>/` — see [docs/preview-capture-guide.md](./docs/preview-capture-guide.md).
+6. *(Optional)* Capture real screenshots (`home.webp`, `chat-empty.webp`, `chat.webp`, optional `mobile.webp`) and a short animated preview (`preview.webp` preferred, or `preview.gif` fallback) into `previews/<slug>/` — see [docs/preview-capture-guide.md](./docs/preview-capture-guide.md).
+   - **Preview weight budget:** Aim to keep all preview binaries for a theme under **`~1 MiB` total** using modern WebP (`cwebp -sharp_yuv` for screenshots and `img2webp -min_size` for animations).
+   - **Keep Git history lean:** Avoid overwriting binary preview files on minor patch tweaks unless the visual change is meaningful.
 
 ## Improving an Existing Theme
 
